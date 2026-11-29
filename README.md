@@ -2,13 +2,14 @@
 
 <!-- mcp-name: io.github.sunilgentyala/aegis-integrity -->
 
+**Catch invented citations, AI-text signals and self-plagiarism in a manuscript before a reviewer does. Free, local-first, and bias-aware for non-native English writers.**
+
 <p align="center">
   <img src="https://img.shields.io/badge/version-3.5.2-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-brightgreen?style=for-the-badge" alt="Python">
   <img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/local-first-orange?style=for-the-badge" alt="Local-first">
   <img src="https://img.shields.io/badge/ESL%20calibration-experimental-purple?style=for-the-badge" alt="ESL calibration, experimental">
-  <img src="https://img.shields.io/github/stars/sunilgentyala/aegis-integrity?style=for-the-badge" alt="Stars">
 </p>
 
 <p align="center">
@@ -24,6 +25,16 @@
   <img src="docs/demo/demo.gif" alt="AEGIS analysing a paper from the terminal: two invented DOIs are flagged as hallucinated citations" width="860">
 </p>
 <p align="center"><sub>Real CLI output on a synthetic sample paper (<code>docs/demo/sample_paper.txt</code>). Both DOIs in it are invented, and AEGIS flags them.</sub></p>
+
+### Try it in 60 seconds
+
+```bash
+pip install aegis-integrity
+curl -O https://raw.githubusercontent.com/sunilgentyala/aegis-integrity/main/docs/demo/sample_paper.txt
+aegis analyze sample_paper.txt --no-ai --no-semantic --no-stylometric --no-self-plagiarism
+```
+
+The sample paper cites invented DOIs, so you should see at least one hallucinated citation flagged (exact results depend on what Crossref returns when you run it). Then run it on your own paper: `aegis analyze paper.pdf --html report.html`. Add `--offline` to make no network calls. For the browser app, Claude Code and Claude Desktop, see [Get Started](#get-started).
 
 > **Open-source, local-first academic integrity analysis.**
 > Documents are processed entirely on your own hardware and never uploaded anywhere. Online checks may send reference metadata (titles, authors, DOIs) to Crossref/DataCite/OpenAlex, and the publisher duplicate-title check sends the paper's own title to Crossref. `aegis analyze --offline` (or the web app's Private/offline mode) makes no such calls.
