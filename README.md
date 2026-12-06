@@ -181,6 +181,8 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 
 ## Support the project
 
+**Using AEGIS? Tell us (optional).** Share how you use it in the [pinned discussion](https://github.com/sunilgentyala/aegis-integrity/discussions/11) (public), or through this [short private form](https://docs.google.com/forms/d/e/1FAIpQLSeE7cSbesgIthr-6RyCB2Ab1vAQzT3LsuMAQEyFMEZMZPW1_g/viewform). Please do not include manuscript text.
+
 If AEGIS helped you, a star on GitHub helps other researchers find it. Bug reports and non-confidential examples that AEGIS gets wrong are worth even more: use the **Wrong or confusing result** issue template. To contribute code, start with [CONTRIBUTING.md](CONTRIBUTING.md), the [contribution ideas](docs/community/good-first-issues.md) and the [roadmap](docs/community/roadmap.md).
 
 ---
