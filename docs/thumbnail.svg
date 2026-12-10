@@ -95,7 +95,7 @@
 
   <!-- ========== RIGHT PANEL: FEATURES + STATS ========== -->
 
-  <!-- "v2.0 · MIT License · 100% Offline" pill -->
+  <!-- "v2.0 · MIT License · Local-first" pill -->
   <rect x="520" y="68" width="340" height="36" rx="18"
         fill="rgba(63,185,80,0.1)" stroke="rgba(63,185,80,0.35)" stroke-width="1.5"/>
   <circle cx="543" cy="86" r="6" fill="#3fb950">
@@ -103,7 +103,7 @@
   </circle>
   <text x="560" y="91" font-family="'Segoe UI',Arial,sans-serif"
         font-size="15" font-weight="700" fill="#3fb950" letter-spacing="0.5">
-    v2.0.0  ·  MIT License  ·  100% Offline
+    v2.0.0  ·  MIT License  ·  Local-first
   </text>
 
   <!-- Module count big stat -->
@@ -130,8 +130,8 @@
 
     <!-- Row 2 -->
     <circle cx="535" cy="303" r="5" fill="#3fb950"/>
-    <text x="552" y="308" font-weight="600" fill="#e6edf3">ESL Bias Correction</text>
-    <text x="552" y="308" font-size="14" fill="#6e7681" dy="18">15 language calibrations</text>
+    <text x="552" y="308" font-weight="600" fill="#e6edf3">Reference Checking</text>
+    <text x="552" y="308" font-size="14" fill="#6e7681" dy="18">Crossref and DataCite</text>
 
     <circle cx="835" cy="303" r="5" fill="#d2a8ff"/>
     <text x="852" y="308" font-weight="600" fill="#e6edf3">Ghostwriting Detection</text>
@@ -143,7 +143,7 @@
     <text x="552" y="368" font-size="14" fill="#6e7681" dy="18">AI-polish detection</text>
 
     <circle cx="835" cy="363" r="5" fill="#3fb950"/>
-    <text x="852" y="368" font-weight="600" fill="#e6edf3">Batch / Essay Mill</text>
+    <text x="852" y="368" font-weight="600" fill="#e6edf3">Classroom Review</text>
     <text x="852" y="368" font-size="14" fill="#6e7681" dy="18">Classroom-level analysis</text>
 
     <!-- Row 4 -->
@@ -165,7 +165,7 @@
         font-size="17" font-weight="700" fill="#e6edf3">Sunil Gentyala</text>
   <text x="88" y="611" font-family="'Segoe UI',Arial,sans-serif"
         font-size="13" fill="#8b949e">
-    IEEE Senior Member  ·  CISM  ·  ISACA  ·  HCL America Inc., Dallas TX
+    IEEE Senior Member  ·  CISM  ·  ISACA  ·  Independent research
   </text>
 
   <!-- Credential badges -->

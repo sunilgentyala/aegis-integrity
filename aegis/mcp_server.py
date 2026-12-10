@@ -219,7 +219,7 @@ def aegis_analyze_paper(
     """Run the full AEGIS integrity check on a paper (PDF/DOCX/TEX/TXT/MD).
 
     Covers n-gram and semantic plagiarism against the local corpus, AI-content
-    detection calibrated for non-native English writers, Crossref citation
+    signals (experimental: a low AI score proves nothing), Crossref citation
     verification, LLM watermark heuristics, stylometric ghostwriting
     profiling, self-plagiarism, semantic coherence, venue verification,
     equation checks and grammar checks. Results support human review; they

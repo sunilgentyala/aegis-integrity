@@ -86,9 +86,9 @@ project licence. No real papers, authors or DOIs are used.
 These need real or carefully licensed data and are left as future work. No
 results are claimed for them:
 
-- **AI-text detection** and the experimental **ESL calibration**: needs
-  documented human and machine-written samples, including edited and
-  non-native-English writing, with per-group false-positive rates.
+- **AI-text detection**: a first test is in
+  [`ai_false_positives/`](ai_false_positives/results.md). Newer models and the
+  experimental non-English threshold are still untested.
 - **Plagiarism / similarity** on a corpus: exact copy, paraphrase, quoted text
   and unrelated text, with false-positive rates.
 - **Reference parsing** across real PDF/DOCX/LaTeX layouts (multi-column,

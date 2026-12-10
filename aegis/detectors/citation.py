@@ -27,6 +27,8 @@ https://doi.org/10.1038/s41598-023-41032-5).
 
 from __future__ import annotations
 import re
+import time
+import random
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -80,6 +82,13 @@ class CitationIntegrityDetector:
     """
 
     CROSSREF_BASE = "https://api.crossref.org/works"
+    # Rate limits and brief outages are retried before a reference is reported
+    # as UNAVAILABLE: many users behind one campus address share a limit.
+    MAX_ATTEMPTS = 4
+    BACKOFF_SECONDS = 1.0
+    MAX_RETRY_WAIT = 10.0
+    _RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+
     PUBMED_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
     DATACITE_BASE = "https://api.datacite.org/dois"
 
@@ -112,6 +121,32 @@ class CitationIntegrityDetector:
             session.mount("http://", adapter)
             self._session = session
         return self._session
+
+    def _get(self, url: str, **kwargs):
+        """GET with exponential backoff on 429/5xx and network errors.
+
+        Honours a numeric Retry-After header, capped at MAX_RETRY_WAIT. After
+        the last attempt the response (or exception) is handed to the caller.
+        """
+        session = self._get_session()
+        kwargs.setdefault("timeout", self.timeout)
+        kwargs.setdefault("allow_redirects", False)
+        for attempt in range(1, self.MAX_ATTEMPTS + 1):
+            wait = self.BACKOFF_SECONDS * 2 ** (attempt - 1)
+            try:
+                r = session.get(url, **kwargs)
+            except _NETWORK_EXCEPTIONS:
+                if attempt == self.MAX_ATTEMPTS:
+                    raise
+            else:
+                if r.status_code not in self._RETRY_STATUSES or attempt == self.MAX_ATTEMPTS:
+                    return r
+                try:
+                    wait = max(wait, float(r.headers.get("Retry-After")))
+                except (AttributeError, TypeError, ValueError):
+                    pass
+            # Jitter keeps concurrent workers from retrying in lockstep.
+            time.sleep(min(wait, self.MAX_RETRY_WAIT) * random.uniform(0.8, 1.2))
 
     def verify_references(
         self, refs: list  # list[ParsedReference]
@@ -166,9 +201,8 @@ class CitationIntegrityDetector:
 
         # --- Resolve DOI via Crossref ---
         try:
-            session = self._get_session()
             url = f"{self.CROSSREF_BASE}/{_safe_doi(doi)}"
-            r = session.get(url, timeout=self.timeout, allow_redirects=False)
+            r = self._get(url)
             if r.status_code == 404:
                 return self._handle_crossref_404(ref, doi, url)
             if r.status_code == 429 or r.status_code >= 500:
@@ -315,14 +349,12 @@ class CitationIntegrityDetector:
     def _lookup_by_title(self, ref, title: str) -> CitationVerdict:
         """Search Crossref by title when no DOI is present."""
         try:
-            session = self._get_session()
             params = {
                 "query.title": title[:120],
                 "rows": 1,
                 "mailto": self.email,
             }
-            r = session.get(self.CROSSREF_BASE, params=params,
-                            timeout=self.timeout, allow_redirects=False)
+            r = self._get(self.CROSSREF_BASE, params=params)
             if r.status_code != 200:
                 raise ValueError(f"HTTP {r.status_code}")
             items = r.json().get("message", {}).get("items", [])
@@ -350,9 +382,8 @@ class CitationIntegrityDetector:
         Check the registration agency before concluding the citation is fabricated.
         """
         try:
-            session = self._get_session()
             agency_url = f"{self.CROSSREF_BASE}/{_safe_doi(doi)}/agency"
-            r = session.get(agency_url, timeout=self.timeout, allow_redirects=False)
+            r = self._get(agency_url)
             if r.status_code == 200:
                 agency = (
                     r.json().get("message", {}).get("agency", {}).get("id", "")
@@ -433,9 +464,7 @@ class CitationIntegrityDetector:
         outage should not produce a false HALLUCINATED verdict.
         """
         try:
-            session = self._get_session()
-            r = session.get(f"{self.DATACITE_BASE}/{_safe_doi(doi)}", timeout=self.timeout,
-                            allow_redirects=False)
+            r = self._get(f"{self.DATACITE_BASE}/{_safe_doi(doi)}")
             if r.status_code != 200:
                 return None
             attrs = r.json().get("data", {}).get("attributes", {})
@@ -608,6 +637,23 @@ class CitationIntegrityDetector:
     # Crossref or DataCite) to compare against the claim -- as opposed to
     # verdicts that only mean "could not independently verify this one".
     _VERIFIED_VERDICTS = frozenset({"VALID", "MISMATCH", "HALLUCINATED"})
+
+    @staticmethod
+    def inconclusive_headline(summary: dict) -> Optional[str]:
+        """Short notice shown next to the overall risk when the citation check
+        could not reach a verdict, so a LOW rating is not read as a clean bill."""
+        if not summary or summary.get("assessment") != "INCONCLUSIVE":
+            return None
+        counts = summary.get("verdict_counts", {})
+        text = "References: INCONCLUSIVE (not included in the overall risk)."
+        problems = [
+            f"{counts[k]} {label}" for k, label in
+            (("HALLUCINATED", "not found"), ("MISMATCH", "with mismatched details"))
+            if counts.get(k)
+        ]
+        if problems:
+            text += f" Check by hand: {', '.join(problems)}."
+        return text
 
     def summary(self, verdicts: list[CitationVerdict]) -> dict:
         total = len(verdicts)

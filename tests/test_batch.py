@@ -51,7 +51,7 @@ class TestBatchCLI:
         runner = CliRunner()
         result = runner.invoke(cli, ["batch", str(tmp_path), "--pattern", "*.txt", "--no-ai"])
         assert "a" in result.output and "b" in result.output
-        assert "Overall Risk" in result.output
+        assert "Review priority" in result.output
 
     def test_batch_writes_html(self, tmp_path):
         from aegis.cli import cli

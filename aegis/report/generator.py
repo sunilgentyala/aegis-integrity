@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Optional
 
 from aegis import __version__ as AEGIS_VERSION
+from aegis.detectors.ai_detector import ACCURACY_NOTE
+from aegis.detectors.citation import CitationIntegrityDetector
 from aegis.core.pipeline import AnalysisReport
 
 
@@ -42,7 +44,7 @@ class ReportGenerator:
 
     def generate_batch_html(self, result, filename: str = "aegis_batch_report.html") -> str:
         """Render a standalone HTML report for a BatchAnalysisResult
-        (essay-mill / classroom cross-document analysis). Returns absolute path."""
+        (classroom cross-document similarity analysis). Returns absolute path."""
         html = self._render_batch_html(result)
         path = self.output_dir / filename
         with open(path, "w", encoding="utf-8") as f:
@@ -401,6 +403,10 @@ class ReportGenerator:
         flags_html = "".join(
             f'<li>{self._esc(f)}</li>' for f in data["flags"]
         ) or "<li>No flags raised.</li>"
+        notice = CitationIntegrityDetector.inconclusive_headline(report.citation_summary)
+        citation_notice = (
+            f'<div class="flags"><strong>{self._esc(notice)}</strong></div>' if notice else ""
+        )
         privacy_note = self._privacy_disclosure(data.get("network_activity", {}))
 
         ngram_rows = self._ngram_table_rows(data.get("ngram_matches", []))
@@ -471,6 +477,7 @@ class ReportGenerator:
   <div class="meta">{privacy_note}</div>
 
   <span class="badge">Overall Risk: {data['overall_risk']}</span>
+  {citation_notice}
 
   <div class="scores">
     {self._score_card("Plagiarism", f"{scores['plagiarism']:.2f}")}
@@ -575,7 +582,7 @@ class ReportGenerator:
             for p in result.suspicious_pairs
         )
         pairs_section = (
-            "<p class='no-data'>No suspicious pairs found.</p>" if not pair_rows else
+            "<p class='no-data'>No similar pairs found.</p>" if not pair_rows else
             f"<table><thead><tr><th>Doc A</th><th>Doc B</th><th>N-gram</th>"
             f"<th>Vocab</th><th>Sections</th><th>Combined</th><th>Reason</th></tr></thead>"
             f"<tbody>{pair_rows}</tbody></table>"
@@ -622,19 +629,21 @@ class ReportGenerator:
 <body>
 <div class="container">
   <h1>AEGIS Batch / Classroom Report</h1>
-  <span class="badge">Overall Risk: {result.overall_risk}</span>
+  <span class="badge">Review priority: {result.overall_risk}</span>
+  <p><strong>Similar submissions, review manually.</strong> Similarity does not show
+     why two submissions overlap. This report is not a finding of misconduct.</p>
   <p>Submissions analyzed: {result.submission_count} &nbsp;|&nbsp;
      Mean AI score: {result.mean_ai_score:.3f} (std {result.ai_score_std:.3f})</p>
 
   <div class="flags"><strong>Flags:</strong><ul>{flags_html}</ul></div>
 
-  <h2>Suspicious Pairs</h2>
+  <h2>Similar Pairs</h2>
   <div class="section">{pairs_section}</div>
 
-  <h2>Cluster Groups (Suspected Shared Source)</h2>
+  <h2>Groups of Similar Submissions</h2>
   <div class="section">{clusters_html}</div>
 
-  <h2>High AI-Score Cluster</h2>
+  <h2>High AI Scores (informational, experimental detector)</h2>
   <div class="section">{high_ai_html}</div>
 
   <footer>AEGIS Academic Integrity Tool v{AEGIS_VERSION} &mdash; open-source</footer>
@@ -697,7 +706,7 @@ class ReportGenerator:
             return "<p class='no-data'>AI detection was skipped or unavailable.</p>"
         badge = self._verdict_badge(ai["verdict"])
         lang = ai.get("detected_language", "?")
-        esl = " (ESL calibration applied)" if ai.get("esl_calibration_applied") else ""
+        esl = " (experimental non-English threshold applied)" if ai.get("esl_calibration_applied") else ""
         rows = "".join(
             f"<tr><td><small>{self._esc(p['text'][:100])}</small></td>"
             f"<td>{self._verdict_badge(p['verdict'])}</td>"
@@ -716,7 +725,7 @@ class ReportGenerator:
         return (
             f"<p>Document verdict: {badge} &nbsp; Score: {ai['ensemble_score']:.3f} "
             f"&nbsp; AI paragraphs: {ai['ai_paragraph_fraction']*100:.0f}% "
-            f"&nbsp; Language: {lang}{esl}</p>"
+            f"&nbsp; Language: {lang}{esl}</p><p><strong>{ACCURACY_NOTE}</strong></p>"
             f"{table}"
         )
 
