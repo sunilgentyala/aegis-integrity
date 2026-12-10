@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/sunilgentyala/aegis-integrity/actions/workflows/tests.yml"><img src="https://github.com/sunilgentyala/aegis-integrity/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="https://github.com/sunilgentyala/aegis-integrity/actions/workflows/codeql.yml"><img src="https://github.com/sunilgentyala/aegis-integrity/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://pypi.org/project/aegis-integrity/"><img src="https://img.shields.io/pypi/v/aegis-integrity" alt="PyPI"></a>
+  <a href="https://pypi.org/project/aegis-integrity/"><img src="https://badgen.net/pypi/v/aegis-integrity" alt="PyPI"></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-policy-blue" alt="Security policy"></a>
   <a href="https://mcprush.com/sunilgentyala/aegis-academic-integrity-checker-mcp"><img src="https://img.shields.io/badge/mcprush-verified%20publisher%20%C2%B7%20grade%20A-brightgreen" alt="mcprush verified publisher, grade A"></a>
   <a href="https://glama.ai/mcp/servers/sunilgentyala/aegis-integrity"><img src="https://glama.ai/mcp/servers/sunilgentyala/aegis-integrity/badges/score.svg" alt="sunilgentyala/aegis-integrity MCP server on Glama"></a>
@@ -45,11 +45,11 @@ The sample paper cites invented DOIs, so you should see at least one hallucinate
 ## Highlights
 
 <p align="center">
-  <a href="https://github.com/sunilgentyala/aegis-integrity/stargazers"><img src="https://img.shields.io/github/stars/sunilgentyala/aegis-integrity?style=social" alt="GitHub stars"></a>
-  <a href="https://github.com/sunilgentyala/aegis-integrity/network/members"><img src="https://img.shields.io/github/forks/sunilgentyala/aegis-integrity?style=social" alt="GitHub forks"></a>
-  <a href="https://github.com/sunilgentyala/aegis-integrity/watchers"><img src="https://img.shields.io/github/watchers/sunilgentyala/aegis-integrity?style=social" alt="GitHub watchers"></a>
-  <a href="https://pypi.org/project/aegis-integrity/"><img src="https://img.shields.io/pypi/dm/aegis-integrity?label=PyPI%20downloads%2Fmonth" alt="PyPI downloads per month"></a>
-  <a href="https://github.com/sunilgentyala/aegis-integrity/releases/latest"><img src="https://img.shields.io/github/v/release/sunilgentyala/aegis-integrity?label=latest%20release" alt="Latest release"></a>
+  <a href="https://github.com/sunilgentyala/aegis-integrity/stargazers"><img src="https://badgen.net/github/stars/sunilgentyala/aegis-integrity?color=yellow" alt="GitHub stars"></a>
+  <a href="https://github.com/sunilgentyala/aegis-integrity/network/members"><img src="https://badgen.net/github/forks/sunilgentyala/aegis-integrity?color=blue" alt="GitHub forks"></a>
+  <a href="https://github.com/sunilgentyala/aegis-integrity/watchers"><img src="https://badgen.net/github/watchers/sunilgentyala/aegis-integrity?color=gray" alt="GitHub watchers"></a>
+  <a href="https://pypi.org/project/aegis-integrity/"><img src="https://badgen.net/pypi/dm/aegis-integrity?label=PyPI%20downloads%2Fmonth" alt="PyPI downloads per month"></a>
+  <a href="https://github.com/sunilgentyala/aegis-integrity/releases/latest"><img src="https://badgen.net/github/release/sunilgentyala/aegis-integrity?label=latest%20release" alt="Latest release"></a>
 </p>
 
 - **Community interest:** starred and forked by researchers and developers on GitHub (live counts above) and installed from PyPI.
@@ -180,6 +180,8 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 ---
 
 ## Support the project
+
+**Using AEGIS? Tell us (optional).** Share how you use it in the [pinned discussion](https://github.com/sunilgentyala/aegis-integrity/discussions/11) (public), or through this [short private form](https://docs.google.com/forms/d/e/1FAIpQLSeE7cSbesgIthr-6RyCB2Ab1vAQzT3LsuMAQEyFMEZMZPW1_g/viewform). Please do not include manuscript text.
 
 If AEGIS helped you, a star on GitHub helps other researchers find it. Bug reports and non-confidential examples that AEGIS gets wrong are worth even more: use the **Wrong or confusing result** issue template. To contribute code, start with [CONTRIBUTING.md](CONTRIBUTING.md), the [contribution ideas](docs/community/good-first-issues.md) and the [roadmap](docs/community/roadmap.md).
 

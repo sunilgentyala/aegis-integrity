@@ -16,8 +16,8 @@ spacy>=3.8.18              # POS tagging, sentence splitting, NER
 textstat>=0.7.13           # Readability metrics
 
 # --- Embeddings and similarity ---
-sentence-transformers>=6.2.0   # SBERT: paraphrase-MiniLM-L6-v2 + cross-encoder
-faiss-cpu>=1.15.1               # ANN vector search
+sentence-transformers>=6.3.0   # SBERT: paraphrase-MiniLM-L6-v2 + cross-encoder
+faiss-cpu>=1.16.0               # ANN vector search
 datasketch>=2.0.0              # MinHash LSH for n-gram shingling
 scikit-learn>=1.7.2            # TF-IDF, cosine similarity
 
@@ -44,10 +44,10 @@ habanero>=2.9.2           # Crossref REST API client (DOI validation)
 # verify=False keeps ignoring cert verification for later requests to the
 # same host even after verify is corrected; yanked 2.32.0/2.32.1, use 2.32.2+).
 requests>=2.34.2          # HTTP for PubMed E-utilities
-bibtexparser>=1.4.0,<2       # BibTeX reference parsing
+bibtexparser>=1.4.4,<2       # BibTeX reference parsing
 
 # --- Web API ---
-fastapi>=0.162.0
+fastapi>=0.162.5
 uvicorn[standard]>=0.54.0
 # python-multipart floor raised past CVE-2024-53981 (DoS via unbounded
 # per-byte logging around multipart boundaries) and CVE-2024-24762 (ReDoS
@@ -66,8 +66,8 @@ jinja2>=3.1.6
 markdown>=3.10.3
 
 # --- Utilities ---
-pydantic>=2.14.1
+pydantic>=2.14.4
 python-dotenv>=1.2.4
 tqdm>=4.70.1
-click>=8.5.0              # CLI
+click>=8.5.1              # CLI
 rich>=15.0.0              # Terminal output
