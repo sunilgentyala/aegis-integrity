@@ -1,8 +1,8 @@
-# Pinned to the current python:3.11-slim manifest-list digest for
-# reproducible builds. Refresh periodically (e.g. `docker pull python:3.11-slim`
-# then `docker inspect --format='{{index .RepoDigests 0}}' python:3.11-slim`)
+# Pinned to the current python:3.15-slim manifest-list digest for
+# reproducible builds. Refresh periodically (e.g. `docker pull python:3.15-slim`
+# then `docker inspect --format='{{index .RepoDigests 0}}' python:3.15-slim`)
 # to pick up security patches -- a floating tag alone can silently drift.
-FROM python:3.11-slim@sha256:db3ff2e1800a8581e2c48a27c3995339d47bdf046da21c7627accd3d51053a93
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 WORKDIR /app
 
