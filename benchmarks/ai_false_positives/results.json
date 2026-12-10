@@ -1,0 +1,138 @@
+{
+  "aegis_version": "3.5.2",
+  "date": "2026-12-10",
+  "human": {
+    "TOEFL essays, non-native English writers": {
+      "texts": 91,
+      "scored": 91,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0405
+      ],
+      "uncertain": 2,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "US 8th-grade student essays": {
+      "texts": 88,
+      "scored": 88,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0418
+      ],
+      "uncertain": 0,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "US college admission essays": {
+      "texts": 70,
+      "scored": 70,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.052
+      ],
+      "uncertain": 0,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "Stanford CS224N final project text": {
+      "texts": 145,
+      "scored": 145,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0258
+      ],
+      "uncertain": 1,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "arXiv abstracts, 2018": {
+      "texts": 100,
+      "scored": 99,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0374
+      ],
+      "uncertain": 2,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    }
+  },
+  "ai": {
+    "College admission essays written by GPT-3.5": {
+      "texts": 31,
+      "scored": 29,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.117
+      ],
+      "uncertain": 4,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "The same, prompted to sound literary": {
+      "texts": 31,
+      "scored": 30,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.1135
+      ],
+      "uncertain": 2,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "CS224N project text written by GPT-3.5": {
+      "texts": 145,
+      "scored": 144,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.026
+      ],
+      "uncertain": 80,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "The same, prompted to sound technical": {
+      "texts": 145,
+      "scored": 144,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.026
+      ],
+      "uncertain": 68,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    },
+    "TOEFL essays rewritten by GPT-4": {
+      "texts": 91,
+      "scored": 91,
+      "flagged_ai": 0,
+      "flag_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0405
+      ],
+      "uncertain": 5,
+      "with_any_flagged_paragraph": 0,
+      "detected_non_english": 0
+    }
+  }
+}

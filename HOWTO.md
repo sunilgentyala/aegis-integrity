@@ -562,9 +562,9 @@ curl -X POST http://localhost:8000/analyze \
 
 - **Model:** GPT-2 (500 MB base; optional gpt2-medium 1.5 GB for cross-perplexity)
 - **Signals:** perplexity, burstiness, cross-perplexity ratio, stylometric ensemble
-- **ESL calibration:** threshold multiplied by 0.80-1.00 based on detected language
+- **Non-English threshold (experimental):** multiplied by 1.11-1.25, which makes flagging less likely; it rarely applies to English text
 - **Granularity:** every paragraph scored independently
-- **Gap filled:** ESL bias correction; paragraph-level scoring
+- **Accuracy:** flagged no AI-written text in our evaluation; see `benchmarks/ai_false_positives/results.md`
 
 ### 8.4 Citation Integrity Detector (requires requests)
 
@@ -794,7 +794,7 @@ pip install PyMuPDF
 - The GPT-2 perplexity threshold (default 45.0) is conservative to minimize false positives
 - Academic writing naturally has lower perplexity than casual text
 - Adjust with `PipelineConfig(ai_perplexity_threshold=35.0)` if needed
-- For ESL authors, the ESL multiplier automatically reduces the threshold
+- A low score does not mean a person wrote the text (`benchmarks/ai_false_positives/results.md`)
 
 ### Index build fails with `MemoryError`
 

@@ -21,7 +21,7 @@ Usage examples:
     # Direct pairwise comparison (self-plagiarism check):
     aegis compare journal_version.pdf conference_version.pdf
 
-    # Batch / classroom analysis (essay mill detection):
+    # Batch / classroom analysis (similar submissions to review manually):
     aegis batch ./submissions/ --html batch_report.html
 
     # Start the REST API server:
@@ -58,7 +58,7 @@ RISK_COLORS = {
 @click.group()
 @click.version_option(AEGIS_VERSION, prog_name="aegis")
 def cli():
-    """AEGIS Academic Integrity Checker -- open-source, bias-aware plagiarism analysis.
+    """AEGIS Academic Integrity Checker -- open-source, local-first integrity analysis.
 
     New here? Run `aegis ui` to use AEGIS in your browser, or `aegis doctor`
     to see which checks are ready on this computer.
@@ -190,8 +190,11 @@ def analyze(
 
     # Print summary
     risk_color = RISK_COLORS.get(report.overall_risk, "white")
+    from aegis.detectors.citation import CitationIntegrityDetector
+    notice = CitationIntegrityDetector.inconclusive_headline(report.citation_summary)
     console.print(Panel(
         f"[bold {risk_color}]Overall Risk: {report.overall_risk}[/bold {risk_color}]\n"
+        + (f"[bold yellow]{notice}[/]\n" if notice else "") +
         f"Plagiarism score: {report.plagiarism_score:.2f}  |  "
         f"AI score: {report.ai_score:.2f}  |  "
         f"Citation issues: {report.citation_score:.0%}  |  "
@@ -199,6 +202,10 @@ def analyze(
         f"Analysis time: {report.elapsed_seconds}s",
         title="AEGIS Result",
     ))
+
+    if report.ai_result:
+        from aegis.detectors.ai_detector import ACCURACY_NOTE
+        console.print(f"[yellow]{ACCURACY_NOTE}[/]")
 
     if report.watermark_result:
         wr = report.watermark_result
@@ -396,14 +403,14 @@ def compare(doc_a, doc_b, label_a, label_b, no_sbert):
 @click.option("--pattern", default="*.pdf", show_default=True,
               help="File glob for documents to include in the batch.")
 @click.option("--no-ai", is_flag=True,
-              help="Skip per-document AI scoring (faster; disables the "
-                   "high-AI-score cluster signal).")
+              help="Skip per-document AI scoring (faster). Scores are "
+                   "informational and never change the review level.")
 @click.option("--device", default="cpu", show_default=True,
               help="PyTorch device for AI scoring (cpu / cuda).")
 @click.option("--html", "output_html", default=None, type=click.Path(),
               help="Write HTML report to this path.")
 def batch(directory, pattern, no_ai, device, output_html):
-    """Cross-document essay-mill / classroom analysis over all files
+    """Find similar submissions to review manually, across all files
     matching PATTERN in DIRECTORY."""
     from aegis.core.document import DocumentParser
     from aegis.detectors.batch_analyzer import BatchAnalyzer
@@ -440,9 +447,10 @@ def batch(directory, pattern, no_ai, device, output_html):
 
     risk_color = RISK_COLORS.get(result.overall_risk, "white")
     console.print(Panel(
-        f"[bold {risk_color}]Overall Risk: {result.overall_risk}[/bold {risk_color}]\n"
+        f"[bold {risk_color}]Review priority: {result.overall_risk}[/bold {risk_color}] "
+        f"(similar submissions, review manually)\n"
         f"Submissions: {result.submission_count}  |  "
-        f"Suspicious pairs: {len(result.suspicious_pairs)}  |  "
+        f"Similar pairs: {len(result.suspicious_pairs)}  |  "
         f"Clusters: {len(result.cluster_groups)}",
         title="AEGIS Batch Result",
     ))

@@ -1,7 +1,7 @@
 """Render docs/demo/demo.gif from REAL `aegis analyze` output.
 
-Runs the CLI on docs/demo/sample_paper.txt (a synthetic paper with two invented
-DOIs), captures its output, and animates a terminal replay with Pillow.
+Runs the CLI on docs/demo/sample_paper.txt (a synthetic paper with four real and two
+invented references), captures its output, and animates a terminal replay with Pillow.
 Usage:  python docs/demo/make_demo_gif.py
 """
 
@@ -45,7 +45,7 @@ def colour(ln):
     if "hallucinated" in ln:
         return RED
     if "Overall Risk" in ln:
-        return GREEN
+        return RED if ("CRITICAL" in ln or "HIGH" in ln) else GREEN
     if ln.startswith("Flags"):
         return YEL
     if ln.strip().startswith(("Watermark", "Target-publisher", "Math", "Grammar")):

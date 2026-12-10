@@ -7,7 +7,7 @@ Endpoints:
   POST /corpus/build      -- (re)build all indices after adding documents
   GET  /corpus/summary    -- list indexed documents
   POST /compare           -- direct pairwise comparison (no corpus needed)
-  POST /batch             -- cross-document essay-mill / classroom analysis
+  POST /batch             -- similar submissions across a class, for manual review
   GET  /health            -- liveness check (no auth required)
   GET  /status            -- which checks can run here, and how to enable the rest
   GET  /                  -- browser UI (also opened by `aegis ui`)
@@ -388,12 +388,12 @@ async def compare_pair(
 async def batch(
     files: list[UploadFile] = File(..., description="At least 2 submissions"),
     run_ai: bool = Query(True, description="Score each document for AI content "
-                          "(enables the high-AI-score cluster signal)"),
+                          "(informational only; never changes the review level)"),
 ):
     """
-    Cross-document essay-mill / classroom analysis: detects near-duplicate
-    submissions, shared section structure, and AI-score clustering across
-    a set of documents that would each look fine analyzed individually.
+    Cross-document classroom analysis: finds near-duplicate submissions and
+    shared section structure for a person to review. AI scores are listed for
+    information only and never change the review level.
     """
     from dataclasses import asdict
     from aegis.core.document import DocumentParser

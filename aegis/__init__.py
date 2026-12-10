@@ -5,7 +5,7 @@ An open-source academic integrity analysis tool that fills critical gaps
 in existing plagiarism detection tools:
 
   1. Citation integrity validation -- DOI resolution + hallucination detection
-  2. Language-calibrated AI detection -- bias-aware, ESL-safe scoring
+  2. AI-text heuristic -- experimental; see benchmarks/ai_false_positives
   3. Paragraph-level explainable similarity with source attribution
   4. Stylometric authorship profiling integrated with plagiarism detection
   5. Self-plagiarism cross-corpus comparison (offline, no Turnitin required)

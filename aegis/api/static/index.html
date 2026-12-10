@@ -458,13 +458,14 @@ footer { color: var(--muted); font-size: 12px; margin-top: 28px; text-align: cen
     const risk = d.overall_risk || "UNKNOWN";
     out.append(el("div", { class: "verdict v-" + risk, role: "status" },
       el("div", {}, el("div", { class: "lvl", text: "Overall: " + risk.toLowerCase() + " risk" }), el("div", { class: "msg", text: RISK_TEXT[risk] || RISK_TEXT.UNKNOWN }),
+        d.citation_summary && d.citation_summary.assessment === "INCONCLUSIVE" ? el("div", { class: "msg" }, el("strong", { text: "References: inconclusive, so not included in this rating. Check the reference list below by hand." })) : null,
         el("div", { class: "fine", text: name + " · checked in " + Math.round(d.elapsed_seconds || 0) + "s · A flag is a reason to look closer, not proof of misconduct." }))));
 
     const s = d.scores || {};
     const libRan = ran(st, "ngram") || ran(st, "semantic");
     out.append(el("div", { class: "tiles" },
       tile("Matching text", pct(s.plagiarism), s.plagiarism, libRan ? "Strongest match against your library" : (st.ngram && st.ngram.reason) || "Needs a comparison library", libRan),
-      tile("AI-like writing", pct(s.ai_content), s.ai_content, d.ai_detection && d.ai_detection.esl_calibration_applied ? "Calibrated for non-native English" : "Document-level score", ran(st, "ai_content")),
+      tile("AI-like writing", pct(s.ai_content), s.ai_content, d.ai_detection && d.ai_detection.esl_calibration_applied ? "Experimental; a low score proves nothing" : "Experimental; a low score proves nothing", ran(st, "ai_content")),
       tile("Reference problems", pct(s.citation_issue_rate), s.citation_issue_rate, "Share of references with issues", ran(st, "citation")),
       tile("Style shifts", pct(s.style_inconsistency), s.style_inconsistency, "Changes in writing style between sections", ran(st, "stylometric"))));
 
@@ -489,7 +490,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 28px; text-align: cen
     if (ai) {
       const AI_LABEL = { AI_DETECTED: ["Strongly AI-like", "b-bad"], AI_LIKELY: ["Possibly AI-written", "b-warn"] };
       const flagged = (ai.paragraphs || []).filter((p) => AI_LABEL[p.verdict]);
-      const body = el("div", {}, el("p", { class: "snip", text: (ai.summary || "") + (ai.detected_language ? " · Language: " + ai.detected_language : "") }));
+      const body = el("div", {}, el("p", { class: "snip", text: "AI score is experimental: in our tests it missed all AI-written samples, so a low score does not mean a person wrote the text." }), el("p", { class: "snip", text: (ai.summary || "") + (ai.detected_language ? " · Language: " + ai.detected_language : "") }));
       body.append(flagged.length ? table(["Paragraph (start)", "Result", "Score"], flagged.map((p) => [p.text + "…", el("span", { class: "badge " + AI_LABEL[p.verdict][1], text: AI_LABEL[p.verdict][0] }), pct(p.ensemble_score)])) : el("p", { text: "No paragraphs scored as AI-like." }));
       out.append(section("AI-like writing by paragraph", flagged.length, body));
     }

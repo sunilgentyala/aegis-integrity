@@ -2,7 +2,9 @@
 
 <!-- mcp-name: io.github.sunilgentyala/aegis-integrity -->
 
-**Catch invented citations, AI-text signals and self-plagiarism in a manuscript before a reviewer does. Free, local-first, and bias-aware for non-native English writers.**
+**Check your own references before you submit. AEGIS finds invented and mismatched citations, plus overlap with papers you supply. Free, open source and local-first.**
+
+Teaching a course? Read the [instructor guide](docs/INSTRUCTORS.md) first. AI-text detection is experimental and [did not catch AI text in our tests](benchmarks/ai_false_positives/results.md).
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-3.5.2-blue?style=for-the-badge" alt="Version">
@@ -24,7 +26,7 @@
 <p align="center">
   <img src="docs/demo/demo.gif" alt="AEGIS analysing a paper from the terminal: two invented DOIs are flagged as hallucinated citations" width="860">
 </p>
-<p align="center"><sub>Real CLI output on a synthetic sample paper (<code>docs/demo/sample_paper.txt</code>). Both DOIs in it are invented, and AEGIS flags them.</sub></p>
+<p align="center"><sub>Real CLI output on a synthetic sample paper (<code>docs/demo/sample_paper.txt</code>). Four of its references are real and two are invented; AEGIS flags the invented ones.</sub></p>
 
 ### Try it in 60 seconds
 
@@ -34,7 +36,7 @@ curl -O https://raw.githubusercontent.com/sunilgentyala/aegis-integrity/main/doc
 aegis analyze sample_paper.txt --no-ai --no-semantic --no-stylometric --no-self-plagiarism
 ```
 
-The sample paper cites invented DOIs, so you should see at least one hallucinated citation flagged (exact results depend on what Crossref returns when you run it). Then run it on your own paper: `aegis analyze paper.pdf --html report.html`. Add `--offline` to make no network calls. For the browser app, Claude Code and Claude Desktop, see [Get Started](#get-started).
+The sample paper has six references, two of them invented, so you should see two hallucinated citations flagged (this needs Crossref to be reachable). Then run it on your own paper: `aegis analyze paper.pdf --html report.html`. Add `--offline` to make no network calls. For the browser app, Claude Code and Claude Desktop, see [Get Started](#get-started).
 
 > **Open-source, local-first academic integrity analysis.**
 > Documents are processed entirely on your own hardware and never uploaded anywhere. Online checks may send reference metadata (titles, authors, DOIs) to Crossref/DataCite/OpenAlex, and the publisher duplicate-title check sends the paper's own title to Crossref. `aegis analyze --offline` (or the web app's Private/offline mode) makes no such calls.
@@ -53,8 +55,8 @@ The sample paper cites invented DOIs, so you should see at least one hallucinate
 </p>
 
 - **Community interest:** starred and forked by researchers and developers on GitHub (live counts above) and installed from PyPI.
-- **Fourteen detection modules in one local pipeline:** citation hallucination, AI-text signals (with experimental non-native-English calibration), paraphrase and self-plagiarism, ghostwriting stylometry, essay mill patterns and an experimental LLM watermark test.
-- **Tested and scanned:** 284 automated tests, CodeQL code scanning, dependency auditing and pinned CI actions on every push.
+- **Fourteen detection modules in one local pipeline:** citation hallucination, paraphrase and self-plagiarism, ghostwriting stylometry, classroom similarity review, and experimental AI-text and LLM watermark heuristics.
+- **Tested and scanned:** 331 automated tests, CodeQL code scanning, dependency auditing and pinned CI actions on every push.
 - **Listed and rated:** Grade A on [mcprush](https://mcprush.com/sunilgentyala/aegis-academic-integrity-checker-mcp) and on [Glama](https://glama.ai/mcp/servers/sunilgentyala/aegis-integrity), the MCP directories (each directory's own automated rating).
 - **Works where you work:** browser app, CLI, REST API, Docker, Claude Code plugin, Claude Desktop (`.mcpb`) and any MCP client.
 - **New in v3.5:** three report-interpretation skills (similarity triage, integrity flags, AI writing score interpretation) plus a local prose-uniformity diagnostic. Earlier in v3.4: four source-use skills built from Harvard and Stanford guidance, and AGPL-3.0 licensing with author attribution to Sunil Gentyala.
@@ -91,7 +93,7 @@ Then ask in plain words ("check references in ~/drafts/paper.pdf", "is this
 ready for an Elsevier journal?"), or use the `/integrity-check` and
 `/submission-check` skills.
 
-> **Author, developer, architect and scientist: [Sunil Gentyala](https://github.com/sunilgentyala)** (HCLTech, IEEE Senior Member).
+> **Author, developer, architect and scientist: [Sunil Gentyala](https://github.com/sunilgentyala)** (IEEE Senior Member). Independent research by Sunil Gentyala.
 > AEGIS is licensed under the GNU AGPL-3.0-or-later. Copies and derivatives (including network services) must stay under the AGPL, publish their source, keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) files and credit Sunil Gentyala as the original author. Please cite it using [CITATION.cff](CITATION.cff).
 
 **3. In Claude Desktop.** Install the package as in option 2, download
@@ -187,34 +189,12 @@ If AEGIS helped you, a star on GitHub helps other researchers find it. Bug repor
 
 ---
 
-## How AEGIS Compares
+## What AEGIS is, and is not
 
-Every major integrity tool has blind spots. AEGIS v3.5 aims to close **fourteen** of them simultaneously.
-
-Based on each vendor's public documentation and pricing pages as of August 2026. "Not public" means the capability isn't documented publicly by that vendor -- not a confirmed absence. [Corrections welcome](https://github.com/sunilgentyala/aegis-integrity/issues).
-
-| Gap | **AEGIS v3.5** | Turnitin | iThenticate | CopyLeaks | GPTZero | Originality.ai |
-|-----|:--------------:|:--------:|:-----------:|:---------:|:-------:|:--------------:|
-| Open-source / self-hostable | **Yes** | No | No | No | No | No |
-| Citation hallucination detection | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| IEEE/ACM/Elsevier/IET/IETE/BCS -scoped venue-claim + duplicate-title check | **Yes (metadata-only via Crossref, free)** | Yes (full-text, paid Similarity Check membership) | Yes (full-text, paid Similarity Check membership) | Not public | Not public | Not public |
-| LLM watermark token-distribution heuristic (experimental, keyless) | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| Citation network analysis (cartels, predatory) | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| ESL / non-native bias calibration (15 languages) | Partial (experimental) | Not public | Not public | Not public | Not public | Not public |
-| Paragraph-level AI scoring | **Yes** | Not public | Not public | Yes | Yes | Partial |
-| Semantic / paraphrase plagiarism (SBERT) | **Yes** | Partial | Not public | Partial | Not public | Not public |
-| Stylometric ghostwriting detection (Burrows' Delta) | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| Self-plagiarism against open corpus | **Yes** | Not public | Paid | Not public | Not public | Not public |
-| Batch classroom / essay mill detection | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| Semantic coherence AI-polish detection | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| OpenAlex journal quality integration | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| Fully explainable per-sentence reports | **Yes** | Not public | Not public | Partial | Partial | Not public |
-| Mathematical formula checking (equation numbering, dangling references, notation) | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| Grammar & language convention checking (contractions, US/UK spelling, agreement) | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| Per-venue publisher guideline compliance (IEEE/ACM/BCS/IET/ISACA/Elsevier/Springer, checked separately) | **Yes** | Not public | Not public | Not public | Not public | Not public |
-| Offline / air-gapped operation | **Yes** | No | No | No | No | No |
-| REST API + CLI (free) | **Yes** | No | Paid | Paid | Paid | Paid |
-| Pricing model | **$0.00 (self-hosted)** | Institutional (not public) | Institutional (not public) | Paid (self-serve) | Paid (self-serve) | Paid (self-serve) |
+- **Free and open source** (AGPL-3.0). No accounts, seat licences or per-paper fees.
+- **Local.** Documents are processed on your computer and are not uploaded. Online reference checks send citation metadata and the paper title to Crossref, DataCite and OpenAlex; `--offline` turns this off.
+- **Citation checking** is the most useful and most checkable thing it does.
+- **Not a replacement for Turnitin or iThenticate.** AEGIS searches no web pages or publisher databases. It compares only against documents you give it.
 
 ---
 
@@ -254,7 +234,9 @@ misses:
 - **OpenAlex integration** -- free API lookup for journal quality tier and citation impact
 - **Missing DOI rate** -- very high DOI-absence is consistent with AI-hallucinated bibliographies
 
-### 4. ESL-Calibrated AI Content Detection
+### 4. AI Content Heuristic (experimental)
+**In our evaluation this flagged none of 493 human-written texts and none of 438 AI-written or AI-rewritten texts, so do not rely on it. See [the results](benchmarks/ai_false_positives/results.md).**
+
 Targets the bias documented by [Liang et al. (Stanford, 2023)](https://arxiv.org/abs/2304.02819):
 GPT detectors misclassified more than half of non-native-authored TOEFL essays as AI-generated,
 one detector flagging up to 98%, while native-English essays were scored accurately.
@@ -293,7 +275,7 @@ corpora via LSH banding. Also requires a loaded corpus -- same scope note as abo
 ### 8. Stylometric Authorship Profiling (Burrows' Delta)
 60-dimensional feature vector per segment (10 scalar + 50 function-word dimensions).
 Segments with Burrows' Delta > 0.40 from the document baseline are flagged as potential
-ghostwritten sections. Catches professional essay mills that mix human and AI writing.
+ghostwritten sections. A shift in style is a reason to ask the author, not a finding.
 
 ### 9. Self-Plagiarism / Text Recycling
 Three-layer detection: character 5-gram Jaccard (verbatim), word 3-gram Jaccard
@@ -301,12 +283,13 @@ Three-layer detection: character 5-gram Jaccard (verbatim), word 3-gram Jaccard
 Risk levels follow COPE text recycling guidelines (15% / 30% thresholds).
 
 ### 10. Batch / Classroom Analysis (v2.0 -- novel)
-Detects essay mill operations and shared AI source documents by analyzing a set of
+Finds similar submissions to review manually by analyzing a set of
 submissions simultaneously:
 - Pairwise similarity matrix across all submissions (MinHash + rare vocabulary overlap)
 - Structural fingerprinting (identical section sequences with different surface text)
-- AI score clustering (statistically unlikely for a class to all independently write AI-like prose)
-- Union-Find clustering to group submissions by suspected common source
+- AI scores listed for information only; they never change the review level
+- Union-Find clustering to group similar submissions
+- Review priority is LOW, MEDIUM or HIGH, based on the share of the class involved
 
 ### 11. Target-Publisher Verification (v2.4 -- novel)
 Scopes citation and duplicate-submission checking to six publishers authors most
@@ -399,7 +382,7 @@ submission (PDF / DOCX / TEX / TXT / Markdown)
   │  LLMWatermarkDetector [v2.1] experimental, no real key            │
   │  CitationNetworkAnalyzer[v2] self-cite inflation; OpenAlex        │
   │  SemanticCoherenceAnalyzer[v2] discourse connectors; uniformity   │
-  │  BatchAnalyzer         [v2] classroom-level essay mill detection  │
+  │  BatchAnalyzer         [v2] similar submissions, manual review    │
   │  TargetPublisherVerifier[v2.4] IEEE/ACM/Elsevier/IET/IETE/BCS     │
   │  MathFormulaChecker    [v3.0] equation numbering/refs/notation    │
   │  GrammarLanguageChecker[v3.0] contractions/spelling/agreement     │
@@ -475,7 +458,7 @@ aegis analyze paper.pdf --prior-works ./my_previous_papers/ --html report.html
 # Pairwise comparison (conference vs. journal version):
 aegis compare conference_draft.pdf journal_submission.pdf
 
-# Batch / classroom analysis (essay mill detection):
+# Batch / classroom analysis (similar submissions to review manually):
 aegis batch ./submissions/ --html batch_report.html
 
 # Build a persistent index for a large corpus:
@@ -558,7 +541,7 @@ batch = analyzer.analyze(
     doc_texts=[text_alice, text_bob, text_carol],
     ai_scores=[0.72, 0.69, 0.71],
 )
-print(batch.overall_risk)            # CRITICAL if essay mill detected
+print(batch.overall_risk)            # review priority: LOW | MEDIUM | HIGH
 print(batch.suspicious_pairs)
 ```
 
@@ -732,14 +715,11 @@ runs entirely on your own machine. Online checks may query Crossref/DataCite/Ope
 reference metadata (titles, authors, DOIs) and, for the publisher duplicate-title check,
 the paper's own title -- never the document text. `--offline` turns all of these off.
 
-**2. Aware of false-positive bias against international researchers.** [Liang et al. (Stanford,
-2023)](https://arxiv.org/abs/2304.02819) found GPT detectors misclassified more than half of
-non-native-authored TOEFL essays as AI-generated. AEGIS includes an experimental per-language
-calibration for 15 languages aimed at this problem. It has not been validated, and for most
-English-language submissions it rarely activates (see the v3.1.1 changelog note), so AI-text
-scores should always be reviewed by a human with this bias in mind.
+**2. Honest about AI detection.** [Liang et al. (Stanford, 2023)](https://arxiv.org/abs/2304.02819) found GPT detectors
+misclassified more than half of non-native-authored TOEFL essays as AI-generated. AEGIS's own AI heuristic flagged
+none of those essays, but it also caught none of the AI samples we tested. Treat it as experimental and never as evidence.
 
-**3. Closes gaps not publicly documented elsewhere.** Citation cartels, essay mills, and
+**3. Closes gaps not publicly documented elsewhere.** Citation cartels, shared-source submissions, and
 AI-polished text that passes perplexity filters are not publicly documented as covered by
 mainstream tools. AEGIS also includes an experimental, informational-only LLM watermark
 heuristic not commonly found in open-source alternatives -- see its
@@ -788,7 +768,7 @@ If you use AEGIS in your research, please cite the software:
 ```bibtex
 @software{gentyala2026aegis,
   author    = {Gentyala, Sunil},
-  title     = {{AEGIS}: Offline, Bias-Aware Academic Integrity Checker},
+  title     = {{AEGIS}: Offline Academic Integrity Checker},
   year      = {2026},
   version   = {3.5.2},
   url       = {https://github.com/sunilgentyala/aegis-integrity}
@@ -808,7 +788,7 @@ GNU AGPL-3.0-or-later from v3.4.0. See [LICENSE](LICENSE). Releases up to v3.3.2
 ## Author
 
 **Sunil Gentyala**
-Independent Research | HCL America Inc., Dallas TX, USA
+Independent research by Sunil Gentyala, Dallas TX, USA
 
 | Credential | Detail |
 |---|---|
@@ -824,6 +804,16 @@ Website: [sunilgentyala.github.io/aegis-integrity](https://sunilgentyala.github.
 ---
 
 ## Changelog
+
+### Unreleased
+- **Instructor guide** ([docs/INSTRUCTORS.md](docs/INSTRUCTORS.md)) and an
+  [AI-detector evaluation](benchmarks/ai_false_positives/results.md): 0 of 493 human texts and
+  0 of 438 AI texts flagged. AI scores now carry that warning.
+- **FIX:** Crossref/DataCite lookups retry with backoff on rate limits and outages.
+- **FIX:** An inconclusive citation check is now shown next to the overall risk.
+- **CHANGED:** Classroom mode reports a review priority (LOW/MEDIUM/HIGH) scaled to class
+  size; AI scores no longer affect it, and `CRITICAL` is no longer used there.
+- **Docs:** removed bias-calibration claims and the competitor comparison table.
 
 ### v3.5.2 (November 2026)
 - **FIX (privacy): MCP `skip_citations` is now really offline.** It previously

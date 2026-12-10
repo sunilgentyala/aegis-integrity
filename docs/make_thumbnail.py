@@ -13,7 +13,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(__file__)
-VERSION = "v3.5.1"
+VERSION = "v3.5.2"
 
 BG = (13, 17, 23)
 PANEL = (22, 27, 34)
@@ -88,15 +88,15 @@ def social():
     x = 505
     x += pill(d, x, 62, VERSION, font(True, 20), GREEN) + 10
     x += pill(d, x, 62, "AGPL-3.0", font(True, 20), BLUE) + 10
-    pill(d, x, 62, "100% Offline", font(True, 20), PURPLE)
+    pill(d, x, 62, "Local-first", font(True, 20), PURPLE)
 
     items = [
         ("Citation hallucination", "Crossref DOI verification", BLUE),
         ("LLM watermark", "Kirchenbauer z-test", RED),
-        ("ESL bias correction", "15 language calibrations", GREEN),
+        ("Reference checking", "Retries on rate limits", GREEN),
         ("Ghostwriting detect", "Burrows' Delta stylometry", PURPLE),
         ("Semantic coherence", "AI-polish detection", ORANGE),
-        ("Essay mill, batch scan", "Classroom-level scanning", GREEN),
+        ("Classroom review", "Similar submissions", GREEN),
         ("SBERT paraphrase", "Dense semantic retrieval", BLUE),
         ("Self-plagiarism", "Corpus comparison, COPE aware", ORANGE),
         ("Source-use skills", "Harvard and Stanford guidance", PURPLE),

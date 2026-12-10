@@ -1,10 +1,9 @@
 """
 Batch / Classroom Analyzer -- AEGIS v2.0 Novel Feature.
 
-Detects essay mill operations and shared AI source documents by analyzing
-a set of submissions simultaneously. Single-document analysis cannot catch
-this: each submission may score LOW individually, but cross-comparison
-reveals that N papers share an AI-generated ancestor.
+Finds similar submissions for a person to review by comparing a set of them at
+once, which single-document analysis cannot do. Similarity does not show why
+two submissions overlap and is not a finding of misconduct.
 
 Detection methods:
   1. Pairwise MinHash similarity matrix: O(N^2 / 2) comparisons using the
@@ -16,14 +15,12 @@ Detection methods:
      compare it across submissions. Identical or near-identical section
      sequences with different surface text = AI template reuse.
 
-  3. AI score clustering: if a cluster of submissions all score > 0.60 on
-     the AI detector, this strengthens the per-document inference -- it is
-     statistically unlikely for a class to all independently write in
-     AI-like style unless a shared prompt or tool was used.
+  3. AI scores above 0.60 are listed for information only. The detector is
+     not validated, so they never change the review level.
 
   4. Vocabulary overlap matrix: even after paraphrasing, AI rewrites from
      the same source share rare vocabulary items. High Jaccard overlap of
-     rare words (TF-IDF weight > 0.6) across submissions is a red flag.
+     rare words across submissions raises the similarity score.
 
 Usage:
     analyzer = BatchAnalyzer(paths=["a.pdf", "b.pdf", ...])
@@ -59,16 +56,21 @@ class BatchAnalysisResult:
     mean_ai_score: float
     ai_score_std: float
     high_ai_cluster: list[str]          # submissions all scoring > 0.65
-    overall_risk: str                   # LOW | MEDIUM | HIGH | CRITICAL
+    overall_risk: str                   # review priority: LOW | MEDIUM | HIGH
     flags: list[str]
     similarity_matrix: dict             # {(a, b): score}
 
 
 class BatchAnalyzer:
     """
-    Cross-document analysis for classroom-scale essay mill detection.
+    Cross-document similarity analysis for a class or cohort.
     Accepts pre-parsed document texts (not file paths) to avoid re-parsing.
     """
+
+    # HIGH needs both: at least this many submissions involved, and at least
+    # this share of the class.
+    HIGH_MIN_INVOLVED = 4
+    HIGH_FRACTION = 0.25
 
     def __init__(
         self,
@@ -233,28 +235,31 @@ class BatchAnalyzer:
                 if s >= self.ai_thresh
             ]
 
-        # Overall risk
+        # Review priority. Scaled to the share of the class involved, because
+        # the number of pairs grows with the square of class size. AI scores
+        # never change the level: the detector is not validated.
+        involved = {i for pair in suspicious_indices for i in pair}
         flags: list[str] = []
-        if len(suspicious_pairs) >= 5:
-            flags.append(f"{len(suspicious_pairs)} suspicious pairs -- possible essay mill.")
+        if suspicious_pairs:
+            flags.append(
+                f"{len(involved)} of {n} submissions are similar to at least one other "
+                f"({len(suspicious_pairs)} pair(s)) -- review manually. Shared assignment "
+                "wording, templates, quotations or permitted group work can cause this."
+            )
         if len(high_ai_cluster) >= self.min_cluster:
             flags.append(
-                f"{len(high_ai_cluster)} submissions cluster with AI score >= {self.ai_thresh:.0%}."
-            )
-        if cluster_groups:
-            flags.append(
-                f"{len(cluster_groups)} submission clusters detected -- possible shared AI source."
+                f"{len(high_ai_cluster)} submissions have AI score >= {self.ai_thresh:.0%}. "
+                "Informational only: the detector is experimental, this does not change "
+                "the review level and is not evidence of misconduct."
             )
 
-        n_high = len(suspicious_pairs)
-        if n_high >= 5 or (len(high_ai_cluster) >= self.min_cluster and cluster_groups):
-            risk = "CRITICAL"
-        elif n_high >= 2 or len(high_ai_cluster) >= self.min_cluster:
-            risk = "HIGH"
-        elif n_high >= 1 or cluster_groups:
-            risk = "MEDIUM"
-        else:
+        if not suspicious_pairs:
             risk = "LOW"
+        elif (len(involved) >= self.HIGH_MIN_INVOLVED
+              and len(involved) >= self.HIGH_FRACTION * n):
+            risk = "HIGH"
+        else:
+            risk = "MEDIUM"
 
         return BatchAnalysisResult(
             submission_count=n,

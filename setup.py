@@ -98,6 +98,6 @@ setup(
     keywords=[
         "academic integrity", "plagiarism detection", "AI content detection",
         "citation verification", "ghostwriting detection", "LLM watermark",
-        "stylometrics", "essay mill", "self-plagiarism", "OpenAlex",
+        "stylometrics", "self-plagiarism", "OpenAlex",
     ],
 )

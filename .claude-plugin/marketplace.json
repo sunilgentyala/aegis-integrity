@@ -9,7 +9,7 @@
     {
       "name": "aegis-integrity",
       "source": "./claude-plugin",
-      "description": "Check papers for copied text, AI-written passages, fabricated citations and publisher-style problems, on your own computer."
+      "description": "Check papers for copied text, experimental AI-text signals, fabricated citations and publisher-style problems, on your own computer."
     }
   ]
 }

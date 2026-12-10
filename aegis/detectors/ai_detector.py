@@ -120,6 +120,13 @@ WEAK_TELL_WEIGHT = 0.35
 GPT_TELL_PHRASES = GPT_TELL_PHRASES_STRONG + GPT_TELL_PHRASES_WEAK
 
 
+# Shown next to every AI score. See benchmarks/ai_false_positives/results.md.
+ACCURACY_NOTE = (
+    "AI score is experimental: in our tests it missed all AI-written samples, "
+    "so a low score does not mean a person wrote the text."
+)
+
+
 @dataclass
 class ParagraphAIScore:
     text: str
@@ -147,7 +154,7 @@ class AIDetectionResult:
 
 class AIContentDetector:
     """
-    Bias-aware, paragraph-level AI content detector.
+    Experimental paragraph-level AI content heuristic (see ACCURACY_NOTE).
 
     Default thresholds tuned for low false-positive rate on academic text.
     Automatically calibrates for ESL writers.

@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AEGIS -- Open-Source Academic Integrity &amp; AI Content Checker</title>
-<meta name="description" content="AEGIS: open-source, offline, bias-aware checker for plagiarism, AI content, LLM watermarks, citation hallucinations, ghostwriting, and essay mills. Free forever. Built for research institutions and IT teams.">
+<meta name="description" content="AEGIS: free, open-source, local-first checker for invented and mismatched citations, plus overlap with documents you supply. AI-text detection is experimental.">
 <meta property="og:title" content="AEGIS -- Open-Source Academic Integrity Checker by Sunil Gentyala">
-<meta property="og:description" content="14 detection modules. No cloud. No fees. Citation hallucination detection, LLM watermark heuristics, math/grammar checks, and ESL bias calibration -- open source and free.">
+<meta property="og:description" content="Check your own references before you submit. Free, open source, runs on your computer.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sunilgentyala.github.io/aegis-integrity/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AEGIS -- Open-Source Academic Integrity Checker">
-<meta name="twitter:description" content="14 detectors. LLM watermarks. Citation hallucinations. Math &amp; grammar checks. Free and offline.">
+<meta name="twitter:description" content="Check your own references before you submit. Free, open source, runs on your computer.">
 <!-- Favicon -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="shortcut icon" href="favicon.svg">
@@ -209,7 +209,7 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
     <a href="#author">Author</a>
     <a href="#detectors">Detectors</a>
     <a href="#it-use">IT Industry</a>
-    <a href="#comparison">Compare</a>
+    <a href="#comparison">Scope</a>
     <a href="#install">Install</a>
     <a href="https://www.linkedin.com/in/sunil-gentyala" target="_blank">LinkedIn</a>
     <a href="https://github.com/sunilgentyala/aegis-integrity" target="_blank" class="nav-star">
@@ -230,12 +230,11 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
 <!-- HERO -->
 <div class="hero">
   <div class="hero-badge"><span></span>v3.5.2 &nbsp;|&nbsp; Beta: Human Review Required &nbsp;|&nbsp; November 2026</div>
-  <h1>The Integrity Checker<br>That Sees Everything</h1>
+  <h1>Check Your References<br>Before You Submit</h1>
   <p class="hero-sub">
-    Open-source. Offline. Bias-aware. 14 detection modules in a single pip install.
-    No cloud. No per-submission fees. No bias against international researchers.
-    Adds citation hallucination detection, an LLM watermark heuristic, and ESL-calibrated
-    scoring -- capabilities not publicly documented in mainstream commercial tools.
+    Free, open-source and local-first. AEGIS finds invented and mismatched citations and overlap with documents you supply.
+    AI-text detection is experimental and did not catch AI text in our tests.
+    <a href="https://github.com/sunilgentyala/aegis-integrity/blob/main/docs/INSTRUCTORS.md">Instructor guide</a> &middot; <a href="https://github.com/sunilgentyala/aegis-integrity/blob/main/benchmarks/ai_false_positives/results.md">Evaluation results</a>
   </p>
   <div class="hero-buttons">
     <a href="https://github.com/sunilgentyala/aegis-integrity/fork" target="_blank" class="btn btn-green">
@@ -253,11 +252,11 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
     <span class="badge b-green">AGPL-3.0 License</span>
     <span class="badge b-orange">Offline First</span>
     <span class="badge b-purple">14 Detectors</span>
-    <span class="badge b-blue">ESL Calibrated (15 langs)</span>
+    <span class="badge b-blue">Citation Verification</span>
     <span class="badge b-green">REST API + CLI</span>
     <span class="badge b-orange">Docker Ready</span>
     <span class="badge b-red">Watermark Heuristic (Experimental)</span>
-    <span class="badge b-purple">Essay Mill Detection</span>
+    <span class="badge b-purple">Classroom Similarity Review</span>
     <span class="badge b-green">Browser App (aegis ui)</span>
     <span class="badge b-blue">Claude Plugin + Desktop Extension</span>
   </div>
@@ -266,11 +265,11 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
 <!-- STATS -->
 <div style="max-width:1200px;margin:0 auto;padding:0 2rem">
   <div class="stats">
-    <div class="stat"><div class="stat-num">11</div><div class="stat-label">Detection Modules</div></div>
-    <div class="stat"><div class="stat-num">15</div><div class="stat-label">ESL Languages Calibrated</div></div>
+    <div class="stat"><div class="stat-num">14</div><div class="stat-label">Detection Modules</div></div>
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">MCP Tools</div></div>
     <div class="stat"><div class="stat-num">200</div><div class="stat-label">Min. Tokens for Watermark Heuristic</div></div>
     <div class="stat"><div class="stat-num">5</div><div class="stat-label">Citation Verdict Classes</div></div>
-    <div class="stat"><div class="stat-num">0</div><div class="stat-label">Bytes Sent to Cloud</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">Documents Uploaded</div></div>
     <div class="stat"><div class="stat-num">$0</div><div class="stat-label">Per-Submission Cost</div></div>
     <div class="stat"><div class="stat-num">AGPL</div><div class="stat-label">License</div></div>
   </div>
@@ -290,8 +289,8 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
   </div>
   <div class="hl-grid">
     <div class="hl-card"><h3>Starred and forked</h3><p>Researchers and developers are starring, forking and installing AEGIS. Counts above are live.</p></div>
-    <div class="hl-card"><h3>Fourteen detection modules</h3><p>Citation hallucination, bias-calibrated AI-text detection, paraphrase and self-plagiarism, stylometry, essay mill patterns and an experimental watermark test, in one offline pipeline.</p></div>
-    <div class="hl-card"><h3>Tested and scanned</h3><p>284 automated tests, CodeQL code scanning, dependency auditing and pinned CI actions on every push.</p></div>
+    <div class="hl-card"><h3>Fourteen detection modules</h3><p>Citation hallucination, paraphrase and self-plagiarism, stylometry, classroom similarity review, and experimental AI-text and watermark heuristics, in one offline pipeline.</p></div>
+    <div class="hl-card"><h3>Tested and scanned</h3><p>331 automated tests, CodeQL code scanning, dependency auditing and pinned CI actions on every push.</p></div>
     <div class="hl-card"><h3>Listed and rated</h3><p>Grade A on <a href="https://mcprush.com/sunilgentyala/aegis-academic-integrity-checker-mcp" target="_blank" rel="noopener">mcprush</a> and on <a href="https://glama.ai/mcp/servers/sunilgentyala/aegis-integrity" target="_blank" rel="noopener">Glama</a> (each directory's own automated rating).</p></div>
     <div class="hl-card"><h3>New in v3.5</h3><p>Three report-interpretation skills for similarity, integrity flags and AI writing scores, plus a local prose-uniformity diagnostic. AGPL-3.0, attribution to Sunil Gentyala.</p></div>
     <div class="hl-card"><h3>Private by design</h3><p>Documents are analysed on your own machine and never uploaded. Works in a browser, CLI, REST API, Docker, Claude Code and Claude Desktop.</p></div>
@@ -309,14 +308,12 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
       <div class="author-name"><span>Sunil Gentyala</span></div>
       <div class="author-bio">
         AEGIS is an independent research project built to close the gaps that commercial tools have ignored for years.
-        I built it because institutions rely on tools that miss fabricated citations, essay mills, and
-        systematically flag non-native English writers as AI. Every module in AEGIS targets a specific, documented
-        failure mode in the existing landscape. The code is public, the method is transparent, and it runs entirely
+        I built it so that writers and reviewers can check references and overlap with a method they can read.
+        The code is public, the method is transparent, and it runs entirely
         on your own hardware.
       </div>
       <div class="author-tags">
         <span class="author-tag">IEEE Senior Member</span>
-        <span class="author-tag green">HCL America Inc.</span>
         <span class="author-tag purple">Independent Researcher</span>
         <span class="author-tag">CISM Certified</span>
         <span class="author-tag green">ISACA Member</span>
@@ -416,8 +413,8 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
 
     <div class="det-card" style="--dc:#3fb950">
       <div class="det-num">Module 04</div>
-      <div class="det-name">ESL-Calibrated AI Content Detection</div>
-      <div class="det-desc">Targets the bias documented by <a href="https://arxiv.org/abs/2304.02819" target="_blank" rel="noopener">Liang et al. (Stanford, 2023)</a>: GPT detectors misclassified more than half of non-native-authored TOEFL essays as AI-generated, one detector flagging up to 98%, while native-English essays were scored accurately. Per-language threshold multipliers for 15 languages. Paragraph-level scoring. GPT-2 perplexity + burstiness + cross-perplexity ratio + stylometric ensemble, plus a lexical-tell signal <span class="new-tag">NEW v2.5</span> for the transition/elevation vocabulary disproportionately common in ChatGPT/GPT-4/GPT-5-family output ("delve into", "underscores", "pivotal role", ...) that GPT-2 perplexity alone under-detects against fluent frontier-model text.</div>
+      <div class="det-name">AI Content Heuristic <span class="new-tag">EXPERIMENTAL</span></div>
+      <div class="det-desc">GPT-2 perplexity, burstiness, stylometry and lexical signals, scored by paragraph. <b>In our evaluation it flagged none of 493 human-written texts and none of 438 AI-written or AI-rewritten texts, so do not rely on it.</b> <a href="https://github.com/sunilgentyala/aegis-integrity/blob/main/benchmarks/ai_false_positives/results.md">Results</a>.</div>
     </div>
 
     <div class="det-card" style="--dc:#ffa657">
@@ -453,7 +450,7 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
     <div class="det-card" style="--dc:#ffa657">
       <div class="det-num">Module 10</div>
       <div class="det-name">Batch / Classroom Analysis <span class="new-tag">NEW v2.0</span> <span class="it-tag">IT</span></div>
-      <div class="det-desc">Cross-document essay mill detection. Pairwise MinHash similarity matrix + rare vocabulary overlap + section sequence fingerprinting. Union-Find clustering groups submissions by suspected shared AI source. Scales to hundreds of documents.</div>
+      <div class="det-desc">Finds similar submissions to review manually. Pairwise MinHash similarity matrix + rare vocabulary overlap + section sequence fingerprinting. Union-Find clustering groups similar submissions. Similarity is not a finding of misconduct. Scales to hundreds of documents.</div>
     </div>
 
     <div class="det-card" style="--dc:#58a6ff">
@@ -509,43 +506,12 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
 
 <hr class="div">
 
-<!-- COMPARISON -->
-<div class="sec-wide" id="comparison">
-  <div class="sec-title">Side-by-Side Comparison</div>
-  <p class="sec-sub">Based on each vendor's public documentation and pricing pages as of July 2026. "Not public" means the capability is not documented publicly by that vendor -- not a confirmed absence. <a href="https://github.com/sunilgentyala/aegis-integrity/issues" target="_blank" rel="noopener">Corrections welcome.</a></p>
-  <div class="tbl-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Capability</th>
-          <th class="ag">AEGIS v3.5</th>
-          <th>Turnitin</th>
-          <th>iThenticate</th>
-          <th>CopyLeaks</th>
-          <th>GPTZero</th>
-          <th>Originality.ai</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Open-source / self-hostable</td><td class="ag ok">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><td>Citation hallucination detection</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>LLM watermark heuristic (experimental, informational-only)</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>Citation network / cartel analysis</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>ESL bias calibration (15 languages)</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>Paragraph-level AI scoring</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="ok">Yes</td><td class="ok">Yes</td><td class="pt">Partial</td></tr>
-        <tr><td>Semantic paraphrase detection (SBERT)</td><td class="ag ok">Yes</td><td class="pt">Partial</td><td class="pt">Not public</td><td class="pt">Partial</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>Ghostwriting detection (Burrows' Delta)</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>Self-plagiarism (open corpus)</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Paid</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>Batch / essay mill detection</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>AI-polish coherence detection</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>OpenAlex journal quality check</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Not public</td></tr>
-        <tr><td>Per-sentence explainable reports</td><td class="ag ok">Yes</td><td class="pt">Not public</td><td class="pt">Not public</td><td class="pt">Partial</td><td class="pt">Partial</td><td class="pt">Not public</td></tr>
-        <tr><td>Offline / air-gapped operation</td><td class="ag ok">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-        <tr><td>REST API + CLI (free)</td><td class="ag ok">Yes</td><td class="no">No</td><td class="pt">Paid</td><td class="pt">Paid</td><td class="pt">Paid</td><td class="pt">Paid</td></tr>
-        <tr><td>Pricing model</td><td class="ag ok">$0.00 (self-hosted)</td><td class="pt">Institutional (not public)</td><td class="pt">Institutional (not public)</td><td class="pt">Paid (self-serve)</td><td class="pt">Paid (self-serve)</td><td class="pt">Paid (self-serve)</td></tr>
-      </tbody>
-    </table>
-  </div>
+<!-- SCOPE -->
+<div class="sec" id="comparison">
+  <div class="sec-title">What AEGIS Is, and Is Not</div>
+  <p class="sec-sub">Free and open source (AGPL-3.0). Documents are processed on your computer and not uploaded.
+  It is not a replacement for Turnitin or iThenticate: it searches no web pages or publisher databases,
+  and compares only against documents you give it.</p>
 </div>
 
 <hr class="div">
@@ -553,7 +519,7 @@ footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;
 <!-- INSTALL -->
 <div class="sec" id="install">
   <div class="sec-title">Install in 3 Steps (plus Claude)</div>
-  <p class="sec-sub">All 14 detectors active after a single pip install. Minimal install (no PyTorch, no SBERT) also available -- math, grammar, and guideline compliance need no ML at all.</p>
+  <p class="sec-sub">The <code>[ml]</code> extra enables the model-based detectors. Minimal install (no PyTorch, no SBERT) also available -- math, grammar, and guideline compliance need no ML at all.</p>
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start" class="install-grid">
     <div class="install-steps">
@@ -656,18 +622,18 @@ report = pipeline.analyze(<span class="str">"submission.pdf"</span>)
     </div>
     <div class="why-card">
       <div class="why-icon">&#127760;</div>
-      <div class="why-title">ESL Bias Calibration</div>
-      <div class="why-desc"><a href="https://arxiv.org/abs/2304.02819" target="_blank" rel="noopener">Liang et al. (Stanford, 2023)</a> found GPT detectors misclassified more than half of non-native-authored TOEFL essays as AI-generated. AEGIS applies per-language threshold calibration across 15 languages to reduce -- not eliminate -- this bias.</div>
+      <div class="why-title">Honest About AI Detection</div>
+      <div class="why-desc">AI detectors can misjudge non-native writers (<a href="https://arxiv.org/abs/2304.02819" target="_blank" rel="noopener">Liang et al., 2023</a>), and ours missed the AI samples we tested. We publish that result and treat no score as evidence. <a href="https://github.com/sunilgentyala/aegis-integrity/blob/main/benchmarks/ai_false_positives/results.md">See the numbers</a>.</div>
     </div>
     <div class="why-card">
       <div class="why-icon">&#128269;</div>
       <div class="why-title">Targets Overlooked Gaps</div>
-      <div class="why-desc">Citation cartels, essay mills, AI-polished text that passes perplexity, and hallucinated bibliographies are not publicly documented as covered by mainstream tools. AEGIS also runs an experimental, informational-only LLM watermark heuristic. Results are a supporting signal for human review, not a determination of misconduct.</div>
+      <div class="why-desc">Citation cartels, shared-source submissions, AI-polished text that passes perplexity, and hallucinated bibliographies are not publicly documented as covered by mainstream tools. AEGIS also runs an experimental, informational-only LLM watermark heuristic. Results are a supporting signal for human review, not a determination of misconduct.</div>
     </div>
     <div class="why-card">
       <div class="why-icon">&#128270;</div>
       <div class="why-title">Explainable, Not a Black Box</div>
-      <div class="why-desc">Every flag cites the exact sentence, the source it matched, and the metric that triggered it, so a human reviewer can verify or dismiss it -- rather than a single opaque score.</div>
+      <div class="why-desc">Reports show the matched passages, per-reference verdicts and the metrics behind each flag, so a person can verify or dismiss them.</div>
     </div>
     <div class="why-card">
       <div class="why-icon">&#127970;</div>
@@ -700,14 +666,14 @@ submission (PDF / DOCX / TEX / TXT)
   │                                                                         │
   │  NGramDetector             word 3-gram + char 5-gram MinHash LSH        │
   │  SemanticDetector          SBERT + FAISS + CrossEncoder reranker        │
-  │  AIContentDetector    [v2.5] GPT-2 perplexity+burstiness+ESL(15L)+tell  │
+  │  AIContentDetector    [v2.5] GPT-2 perplexity+burstiness+tell          │
   │  CitationIntegrityDetector Crossref REST API (DOI + metadata check)     │
   │  StylometricAnalyzer       Burrows' Delta; 60-dim feature vector        │
   │  SelfPlagiarismDetector    SBERT + n-gram vs. prior works               │
   │  LLMWatermarkDetector      [v2.1] experimental heuristic, no real key   │
   │  CitationNetworkAnalyzer   [v2.0] self-cite; predatory; OpenAlex        │
   │  SemanticCoherenceAnalyzer [v2.0] connectors; uniformity; MTLD          │
-  │  BatchAnalyzer             [v2.0] pairwise matrix; essay mill clusters  │
+  │  BatchAnalyzer             [v2.0] pairwise matrix; similar submissions  │
   │  VenueVerificationDetector [v2.4] IEEE/ACM/Elsevier/IET/IETE/BCS check  │
   │  MathFormulaChecker        [v3.0] equation numbering/refs/notation     │
   │  GrammarLanguageChecker    [v3.0] contractions/spelling/agreement      │
