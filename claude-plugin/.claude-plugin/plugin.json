@@ -1,7 +1,7 @@
 {
   "name": "aegis-integrity",
   "displayName": "AEGIS Integrity Checker",
-  "version": "3.5.2",
+  "version": "3.6.0",
   "description": "Academic integrity checks inside Claude: copied and paraphrased text, experimental AI-text signals, fabricated or mismatched references, and IEEE/ACM/Elsevier/IET/BCS/ISACA style rules. Documents are analysed locally.",
   "author": {
     "name": "Sunil Gentyala",
