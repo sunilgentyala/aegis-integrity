@@ -95,7 +95,7 @@
 
   <!-- ========== RIGHT PANEL: FEATURES + STATS ========== -->
 
-  <!-- "v2.0 · MIT License · Local-first" pill -->
+  <!-- version pill -->
   <rect x="520" y="68" width="340" height="36" rx="18"
         fill="rgba(63,185,80,0.1)" stroke="rgba(63,185,80,0.35)" stroke-width="1.5"/>
   <circle cx="543" cy="86" r="6" fill="#3fb950">
@@ -103,7 +103,7 @@
   </circle>
   <text x="560" y="91" font-family="'Segoe UI',Arial,sans-serif"
         font-size="15" font-weight="700" fill="#3fb950" letter-spacing="0.5">
-    v2.0.0  ·  MIT License  ·  Local-first
+    v3.6.0  ·  AGPL-3.0  ·  Local-first
   </text>
 
   <!-- Module count big stat -->
