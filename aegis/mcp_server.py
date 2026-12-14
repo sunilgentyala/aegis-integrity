@@ -323,6 +323,46 @@ def aegis_check_guidelines(file_path: str, venues: str = "all", html_report: boo
 
 
 @mcp.tool(annotations=_READ_ONLY)
+def aegis_integrity_report(
+    file_path: str,
+    source_paths: list[str] | None = None,
+    use_index: bool = True,
+    min_words: int = 8,
+    exclude_quotes: bool = False,
+) -> str:
+    """Word-level similarity report with integrity flags, fully offline.
+
+    Reports the share of words matching the supplied sources, ranks the
+    sources, groups matches by whether they are quoted and cited, and flags
+    look-alike letters, invisible characters and hidden text. It compares only
+    with the given files and the local AEGIS corpus, never the web, so the
+    percentage is not comparable with a commercial similarity service.
+
+    Args:
+        file_path: Absolute path to the paper to check.
+        source_paths: Optional files or folders to compare against.
+        use_index: Also compare with the local AEGIS corpus. Default True.
+        min_words: Shortest run of identical words counted as a match (3-100).
+        exclude_quotes: Leave quoted text out of the score.
+    """
+    if err := _check_file(file_path):
+        return err
+    if not 3 <= min_words <= 100:
+        return "min_words must be between 3 and 100."
+    args = ["report", _abs(file_path), f"--min-words={min_words}"]
+    for source in source_paths or []:
+        check = _check_dir if Path(source).expanduser().is_dir() else _check_file
+        if err := check(source):
+            return err
+        args += ["--source", _abs(source)]
+    if use_index:
+        args += ["--index-dir", str(_index_dir())]
+    if exclude_quotes:
+        args.append("--exclude-quotes")
+    return _run(args, timeout=300)
+
+
+@mcp.tool(annotations=_READ_ONLY)
 def aegis_index_summary() -> str:
     """List the papers in the local AEGIS comparison corpus."""
     return _run(["index", "summary", "--index-dir", str(_index_dir())], timeout=30)

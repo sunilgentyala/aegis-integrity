@@ -162,6 +162,7 @@ Listed and claimed by the maintainer on [Glama](https://glama.ai/mcp/servers/sun
 | `aegis_check_guidelines` | Offline style pass vs IEEE, ACM, BCS, IET, ISACA, Elsevier, Springer Nature | "Is this ready for an Elsevier journal?" |
 | `aegis_compare_papers` | Overlap between two papers (conference vs journal version) | "Compare v1.docx and v2.docx" |
 | `aegis_index_add` | Add a paper to your local comparison corpus | "Add Smith2025.pdf to my corpus" |
+| `aegis_integrity_report` | Offline similarity percentage, match groups, hidden-character flags | "Run an integrity report on paper.pdf against ./sources" |
 | `aegis_index_summary` | List the corpus | "What is in my AEGIS corpus?" |
 | `aegis_status` | Which checks are ready and how to fix the rest | "Is AEGIS set up correctly?" |
 

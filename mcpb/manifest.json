@@ -57,6 +57,7 @@
     {"name": "aegis_check_citations", "description": "Verify every reference against Crossref."},
     {"name": "aegis_check_guidelines", "description": "Fast offline equations, grammar and publisher-style check."},
     {"name": "aegis_compare_papers", "description": "Measure shared text between two papers."},
+    {"name": "aegis_integrity_report", "description": "Offline similarity percentage, match groups and hidden-character flags."},
     {"name": "aegis_index_add", "description": "Add a paper to the comparison library."},
     {"name": "aegis_index_summary", "description": "List the comparison library."},
     {"name": "aegis_status", "description": "Show which checks are ready and how to fix the rest."}
