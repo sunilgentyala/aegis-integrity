@@ -170,6 +170,7 @@ class TestMCPServer:
         names = {t.name for t in asyncio.run(mcp_server.mcp.list_tools())}
         assert {"aegis_analyze_paper", "aegis_check_citations", "aegis_check_guidelines",
                 "aegis_compare_papers", "aegis_index_add", "aegis_index_summary",
+                "aegis_integrity_report",
                 "aegis_status"} <= names
 
     def test_guidelines_tool_runs_end_to_end(self, monkeypatch, tmp_path):

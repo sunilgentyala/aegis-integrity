@@ -74,7 +74,7 @@ def test_tools_that_write_are_not_read_only(name):
 
 
 @pytest.mark.parametrize("name", ["aegis_compare_papers", "aegis_index_summary",
-                                  "aegis_status"])
+                                  "aegis_integrity_report",                                  "aegis_status"])
 def test_pure_read_tools_are_read_only(name):
     assert _tools()[name].annotations.readOnlyHint is True
 

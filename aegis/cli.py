@@ -68,6 +68,57 @@ def cli():
 
 
 # ---------------------------------------------------------------------------
+# report: word-level similarity and integrity flags
+# ---------------------------------------------------------------------------
+
+@cli.command()
+@click.argument("submission", type=click.Path(exists=True, dir_okay=False))
+@click.option("--source", "-s", "source_paths", multiple=True, type=click.Path(exists=True),
+              help="Source file or folder to compare against. Repeatable.")
+@click.option("--index-dir", default=None, type=click.Path(),
+              help="Also compare against the documents in this AEGIS corpus index.")
+@click.option("--min-words", default=8, show_default=True, type=click.IntRange(3, 100),
+              help="Shortest run of identical words that counts as a match.")
+@click.option("--exclude-quotes", is_flag=True, help="Leave quoted text out of the score.")
+@click.option("--include-bibliography", is_flag=True, help="Score the reference list too.")
+@click.option("--json", "as_json", is_flag=True, help="Print the full report as JSON.")
+def report(submission, source_paths, index_dir, min_words, exclude_quotes,
+           include_bibliography, as_json):
+    """Similarity percentage, match groups and hidden-character flags (offline)."""
+    import json as _json
+    from aegis.core.document import DocumentParser
+    from aegis.detectors.similarity_report import build_report, format_report
+
+    parser = DocumentParser()
+    target = Path(submission).resolve()
+    sources = []
+    for entry in map(Path, source_paths):
+        files = sorted(entry.rglob("*")) if entry.is_dir() else [entry]
+        for f in files:
+            if f.suffix.lower() not in {".pdf", ".docx", ".tex", ".txt", ".md"}:
+                continue
+            if f.resolve() == target:
+                continue
+            doc = parser.parse(f)
+            sources.append((f.name, doc.full_text))
+    if index_dir:
+        texts = Path(index_dir) / "corpus_texts.json"
+        if texts.exists():
+            sources += [tuple(p) for p in _json.loads(texts.read_text(encoding="utf-8"))]
+
+    doc = parser.parse(target)
+    result = build_report(
+        doc.full_text if include_bibliography else doc.body_text,
+        sources, min_words=min_words, exclude_quotes=exclude_quotes,
+        file_path=target, excluded_bibliography=not include_bibliography,
+    )
+    if as_json:
+        click.echo(_json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        click.echo(format_report(result))
+
+
+# ---------------------------------------------------------------------------
 # analyze
 # ---------------------------------------------------------------------------
 
