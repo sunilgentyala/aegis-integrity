@@ -49,7 +49,7 @@ _LOOKALIKES = frozenset(
     "οΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"
 )
 # zero width space / joiners, word joiner, BOM, and bidirectional overrides
-_INVISIBLE = frozenset("​‌‍⁠﻿‪‫‬‭‮⁦⁧⁨⁩")
+_INVISIBLE = frozenset("\u200b\u200c\u200d\u2060\ufeff\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
 @dataclass
