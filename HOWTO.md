@@ -517,9 +517,11 @@ curl -X POST http://localhost:8000/analyze \
 |---------|---------|
 | `VALID` | DOI resolves; year, first author, and title match |
 | `MISMATCH` | DOI resolves but one or more fields differ |
-| `HALLUCINATED` | DOI returns HTTP 404 (paper does not exist) or confidence < 0.30 |
-| `UNRESOLVABLE` | Network error, timeout, or Crossref API failure |
-| `NO_DOI` | No DOI found; title-based lookup attempted |
+| `HALLUCINATED` | DOI is not registered with any agency, or the details differ so much that confidence is below 0.30 |
+| `NOT_FOUND_IN_CROSSREF` | DOI is registered with another agency and its details could not be verified; check it by hand |
+| `UNAVAILABLE` | Timeout, connection error, rate limit or server error; not a statement about the reference |
+| `UNRESOLVABLE` | The lookup failed for another reason, such as an unexpected response |
+| `NO_DOI` | No DOI, and no title match to check against |
 
 ### 7.4 AI detection verdicts
 
@@ -783,7 +785,7 @@ pip install -e ".[ml]"
 pip install PyMuPDF
 ```
 
-### Citation check returns `UNRESOLVABLE` for valid DOIs
+### Citation check returns `UNAVAILABLE` for valid DOIs
 
 - Check your internet connection -- Crossref requires outbound HTTPS
 - The Crossref API occasionally returns 503 under heavy load; retry later
