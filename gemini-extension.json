@@ -1,6 +1,6 @@
 {
   "name": "aegis-integrity",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "description": "Local academic integrity checks: copied text, citation verification, similarity report, experimental AI-text signals and publisher style rules.",
   "mcpServers": {
     "aegis-integrity": {
