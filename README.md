@@ -151,7 +151,7 @@ shows each verdict: valid, mismatch, invented DOI, and "could not verify"
 
 ## MCP Tools
 
-`aegis-mcp` exposes seven tools to Claude Code, Claude Desktop and any MCP client.
+`aegis-mcp` exposes eight tools to any MCP client. Setup for ChatGPT desktop, Codex, Gemini CLI, Cursor, VS Code, LM Studio and Claude is in [docs/AI_APPS.md](docs/AI_APPS.md).
 
 Listed and claimed by the maintainer on [Glama](https://glama.ai/mcp/servers/sunilgentyala/aegis-integrity) and [mcprush](https://mcprush.com/sunilgentyala/aegis-academic-integrity-checker-mcp). See [what each listing status means](docs/DIRECTORY_LISTINGS.md).
 
