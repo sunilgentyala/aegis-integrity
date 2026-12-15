@@ -1,6 +1,6 @@
 ---
 name: aegis-setup
-description: Install or repair AEGIS so its tools work in Claude - use when the aegis-integrity tools are missing, the MCP server fails to start ("aegis-mcp" not found), or aegis_status reports checks as missing or limited.
+description: Install or repair AEGIS so its tools work in your AI app - use when the aegis-integrity tools are missing, the MCP server fails to start ("aegis-mcp" not found), or aegis_status reports checks as missing or limited.
 ---
 
 # Setting up AEGIS
@@ -16,14 +16,14 @@ Run in a terminal (offer to run it for the user):
 pip install "aegis-integrity[mcp,ml] @ git+https://github.com/sunilgentyala/aegis-integrity"
 ```
 
-- `mcp` is required for Claude. `ml` adds AI-writing and paraphrase
+- `mcp` is required for the MCP server. `ml` adds AI-writing and paraphrase
   detection (about 2 GB with PyTorch); leave it out for a light install that
   still verifies references and checks style.
 - Prefer installing into a virtual environment. `aegis-mcp` must then be on
-  the PATH that Claude uses; if it isn't, give the full path to the
+  the PATH that your AI app uses; if it isn't, give the full path to the
   executable in the MCP settings instead.
 
-Then restart Claude so the MCP server starts, and call `aegis_status`.
+Then restart the app so the MCP server starts, and call `aegis_status`.
 
 ## Optional, recommended
 

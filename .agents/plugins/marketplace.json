@@ -1,0 +1,17 @@
+{
+  "name": "aegis-integrity",
+  "plugins": [
+    {
+      "name": "aegis-integrity",
+      "source": {
+        "source": "local",
+        "path": "./claude-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

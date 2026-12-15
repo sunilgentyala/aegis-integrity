@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aegis-integrity",
+  "version": "3.6.0",
+  "description": "Local academic integrity checks: copied text, citation verification, similarity report, experimental AI-text signals and publisher style rules.",
+  "author": {
+    "name": "Sunil Gentyala",
+    "url": "https://github.com/sunilgentyala"
+  },
+  "homepage": "https://sunilgentyala.github.io/aegis-integrity",
+  "repository": "https://github.com/sunilgentyala/aegis-integrity",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "academic-integrity",
+    "plagiarism",
+    "citations",
+    "research"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AEGIS Integrity Checker",
+        "shortDescription": "Check papers for copied text and fabricated citations, locally",
+        "developerName": "Sunil Gentyala",
+        "category": "Productivity",
+        "websiteURL": "https://sunilgentyala.github.io/aegis-integrity"
+      }
+    }
+  }
+}
