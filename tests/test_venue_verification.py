@@ -145,6 +145,20 @@ class TestTargetPublisherVerifierClaimChecks:
         assert counts["ACM"] == 1
         assert flags == []
 
+    def test_no_mismatch_for_ieee_dataport_dataset_doi(self):
+        """IEEE DataPort DOIs are registered with DataCite under 10.21227,
+        so they have no Crossref container-title. A reference naming IEEE
+        DataPort must not be reported as misattributed."""
+        verifier = TargetPublisherVerifier(offline=True)
+        v = _verdict(
+            "r1", "10.21227/za2s-9e09",
+            'C. Lee, "A dataset," IEEE DataPort, 2026.',
+            None,
+        )
+        counts, flags = verifier.check_citation_claims([v])
+        assert counts["IEEE"] == 1
+        assert flags == []
+
     def test_hallucinated_verdicts_excluded_from_classification(self):
         verifier = TargetPublisherVerifier(offline=True)
         v = CitationVerdict(

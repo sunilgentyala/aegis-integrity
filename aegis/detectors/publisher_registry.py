@@ -55,7 +55,8 @@ TARGET_PUBLISHERS: dict[str, PublisherProfile] = {
         key="IEEE",
         display_name="IEEE",
         crossref_member_id="263",
-        doi_prefixes=("10.1109", "10.30941", "10.21629", "10.47962", "10.23919"),
+        doi_prefixes=("10.1109", "10.30941", "10.21629", "10.47962", "10.23919",
+                      "10.21227"),  # 10.21227: IEEE DataPort (DataCite)
         container_keywords=("ieee",),
         claim_keywords=("ieee",),
     ),
