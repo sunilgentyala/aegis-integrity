@@ -14,14 +14,25 @@ server does not start, replace `aegis-mcp` in the settings below with its full p
 
 ## What has been tested
 
-The server itself is covered by the test suite. The package files and links below follow each
-vendor's published format (read in December 2026) but **have not been installed in ChatGPT,
-Codex, Gemini CLI, Cursor, VS Code or LM Studio**. Please
+AEGIS 3.7.0 was tested with Codex CLI 0.176.0 on macOS 27.2 (Apple Silicon).
+A fresh CLI session ran both `aegis_status` and `aegis_integrity_report`.
+Desktop chat and the desktop Plugins Directory remain unverified, as do the
+other clients listed below. Please
 [open an issue](https://github.com/sunilgentyala/aegis-integrity/issues) if one does not work.
 
 ## ChatGPT desktop and Codex
 
-Add the server (the desktop app, Codex CLI and IDE extension share this configuration):
+To reproduce the macOS CLI test, install the tested release in a virtual
+environment instead of using the Git install above. Register the server by
+its full path so Codex can start it even when the environment is inactive.
+
+```bash
+python3 -m venv "$HOME/.venvs/aegis-370"
+"$HOME/.venvs/aegis-370/bin/pip" install "aegis-integrity[mcp,ml]==3.7.0"
+codex mcp add aegis-integrity -- "$HOME/.venvs/aegis-370/bin/aegis-mcp"
+```
+
+If Codex already has `aegis-mcp` on its `PATH`, you can register it by name instead:
 
 ```bash
 codex mcp add aegis-integrity -- aegis-mcp
@@ -37,14 +48,33 @@ command = "aegis-mcp"
 In the desktop app you can also use Settings, then MCP servers, then add a STDIO server with the
 command `aegis-mcp`.
 
-To install it as a plugin, with the AEGIS skills:
+### Optional AEGIS skills
+
+To install the plugin from the CLI, run both commands:
 
 ```bash
 codex plugin marketplace add sunilgentyala/aegis-integrity
+codex plugin add aegis-integrity@aegis-integrity
 ```
 
-Then pick **AEGIS Integrity Checker** in the Plugins Directory of the desktop app. It is not listed
+For the desktop route, run only the marketplace command, then pick
+**AEGIS Integrity Checker** in the Plugins Directory. It is not listed
 in OpenAI's public directory. ChatGPT on the web cannot run a local server.
+
+### Check the connection
+
+Start a new Codex CLI session and ask "Is AEGIS set up correctly?"
+Check that Codex calls `aegis_status`. If desktop chat cannot call the tool,
+try the same prompt in the CLI and report which client worked.
+
+For a local comparison, create a 40-word synthetic `source.txt`. Copy it to
+`sample.txt` and append 18 new words. Open Codex in that directory and ask:
+
+> Run an integrity report on sample.txt against source.txt using only these
+> two files. Set use_index to false.
+
+In the macOS test, `aegis_integrity_report` found one 40-word match in the
+58-word sample (69.0% similarity). The comparison worked without a local corpus.
 
 ## Gemini CLI
 
