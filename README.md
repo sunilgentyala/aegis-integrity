@@ -206,7 +206,7 @@ Resolves every DOI via the Crossref REST API and cross-checks author, year, and 
 A peer-reviewed study found ChatGPT fabricated up to 55% of references depending on model
 version ([Walters & Wilder, *Scientific Reports*, 2023](https://doi.org/10.1038/s41598-023-41032-5)).
 
-**Verdicts:** `VALID` | `MISMATCH` | `HALLUCINATED` | `UNRESOLVABLE` | `NO_DOI`
+**Verdicts:** `VALID` | `MISMATCH` | `HALLUCINATED` | `NOT_FOUND_IN_CROSSREF` | `UNAVAILABLE` | `UNRESOLVABLE` | `NO_DOI`
 
 ### 2. LLM Watermark Analysis -- Experimental (v2.1)
 AEGIS ships two distinct capabilities here, and they should not be confused:
