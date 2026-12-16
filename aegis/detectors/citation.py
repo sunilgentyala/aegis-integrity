@@ -271,9 +271,10 @@ class CitationIntegrityDetector:
             return self._unresolvable(ref, doi, str(ex))
 
         # --- Extract resolved metadata ---
-        resolved_title = None
+        resolved_title = main_title = None
         titles = data.get("title", [])
         if titles:
+            main_title = titles[0]
             resolved_title = titles[0]
             # Crossref often splits "Main: Subtitle" into title + subtitle
             # (e.g. ACM proceedings titled just "Vronicle"). Rejoin them so a
@@ -309,13 +310,14 @@ class CitationIntegrityDetector:
         return self._build_comparison_verdict(
             ref, doi, raw, claimed_year, claimed_authors, claimed_title,
             resolved_title, resolved_authors, pub_year, journal_title, crossref_url,
-            accepted_years=all_years,
+            accepted_years=all_years, main_title=main_title,
         )
 
     def _build_comparison_verdict(
         self, ref, doi, raw, claimed_year, claimed_authors, claimed_title,
         resolved_title, resolved_authors, resolved_year, resolved_journal, source_url,
         accepted_years: set[str] | None = None,
+        main_title: Optional[str] = None,
     ) -> CitationVerdict:
         """Shared claimed-vs-resolved comparison, usable against metadata
         resolved from Crossref or from DataCite (or any future source that
@@ -356,6 +358,12 @@ class CitationIntegrityDetector:
             # fails, since its text names a different title.
             if title_sim < self.min_title_sim and \
                     self._containment(resolved_title, raw) >= 0.8:
+                title_sim = 1.0
+            # A reference may leave the subtitle off. The main title then has
+            # to match closely, so that part of a title is not enough.
+            if title_sim < self.min_title_sim and main_title and \
+                    self._string_similarity(
+                        claimed_title.lower(), main_title.lower()) >= 0.9:
                 title_sim = 1.0
             if title_sim < self.min_title_sim:
                 issues.append(

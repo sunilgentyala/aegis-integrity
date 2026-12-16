@@ -7,7 +7,7 @@
 Teaching a course? Read the [instructor guide](docs/INSTRUCTORS.md) first. AI-text detection is experimental and [did not catch AI text in our tests](benchmarks/ai_false_positives/results.md).
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.7.1-blue?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-3.7.2-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-brightgreen?style=for-the-badge" alt="Python">
   <img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/local-first-orange?style=for-the-badge" alt="Local-first">
@@ -771,7 +771,7 @@ If you use AEGIS in your research, please cite the software:
   author    = {Gentyala, Sunil},
   title     = {{AEGIS}: Offline Academic Integrity Checker},
   year      = {2026},
-  version   = {3.7.1},
+  version   = {3.7.2},
   url       = {https://github.com/sunilgentyala/aegis-integrity}
 }
 ```
@@ -805,6 +805,19 @@ Website: [sunilgentyala.github.io/aegis-integrity](https://sunilgentyala.github.
 ---
 
 ## Changelog
+
+### v3.7.2 (December 2026)
+Fixes found by testing altered reference lists from published papers in six citation styles.
+- **FIX:** In PDF and text files, a reference list that runs over more than one page is split
+  into separate references instead of one entry per page.
+- **FIX:** A wrapped issue number such as "(1):" is no longer read as reference number 1.
+- **FIX:** Chicago and MLA author lists written with initials are read, so invented authors
+  are caught.
+- **FIX:** A correct reference that leaves off the subtitle is no longer a title mismatch.
+- **KNOWN LIMITS:** A changed journal name or second author is not detected. Without a DOI,
+  an invented or altered reference is at most "not confirmed", and a similar real record can
+  pass it. Maths markup in a Crossref title can cause a false mismatch, and a Crossref record
+  that lists no authors lets any authors pass.
 
 ### v3.7.1 (December 2026)
 Fixes from an external review.

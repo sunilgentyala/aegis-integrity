@@ -39,7 +39,9 @@ _END_RE = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
-_BRACKET_MARKER_RE = re.compile(r"^[ \t]*[\[(](\d{1,4})[\])][ \t]*", re.MULTILINE)
+# Punctuation after the bracket means a wrapped issue number, "12\n(1): 1-17".
+_BRACKET_MARKER_RE = re.compile(
+    r"^[ \t]*[\[(](\d{1,4})[\])](?![ \t]*[:;,.\-\u2013\u2014])[ \t]*", re.MULTILINE)
 _DOT_MARKER_RE = re.compile(r"^[ \t]*(\d{1,3})\.(?:[ \t]+|[ \t]*\n)", re.MULTILINE)
 
 # Upper-case letters used in initials, including accented ones (Ö, Ç, Ł, Š).
@@ -112,8 +114,12 @@ def split_entries(block: str, paragraphs: bool = False) -> list[str]:
     chunks = [c.strip() for c in re.split(r"\n[ \t]*\n", block) if c.strip()]
     if paragraphs:
         return chunks
-    # Text and Markdown: trust blank lines when most chunks look like entries.
-    if len(chunks) > 1 and sum(map(_opens_entry, chunks)) >= 0.8 * len(chunks):
+    # Text, Markdown and PDF: trust blank lines when most chunks look like one
+    # entry each. A PDF page break also leaves a blank line, and a page of
+    # references opens like an entry but holds many.
+    if (len(chunks) > 1
+            and sum(map(_opens_entry, chunks)) >= 0.8 * len(chunks)
+            and sum(len(_split_lines(c)) == 1 for c in chunks) >= 0.8 * len(chunks)):
         return chunks
     return _split_lines(block)
 
@@ -215,6 +221,11 @@ _VAN_AUTHOR_RE = re.compile(rf"^({_SURNAME})[ \t]+[{_UP}]{{1,3}}\.?$")
 _IEEE_AUTHOR_RE = re.compile(rf"^{_INITIALS}({_SURNAME})$")
 
 
+def _name_list(segment: str) -> list[str]:
+    parts = re.split(r",\s*(?:and\s+|&\s*)?|\s+and\s+|\s*[&;]\s*", segment)
+    return [p.strip() for p in parts if p.strip()]
+
+
 def _surnames_in(segment: str) -> list[str]:
     """Surnames from a string that holds only an author list, else []."""
     segment = re.sub(r"\s+", " ", segment).strip()
@@ -229,7 +240,15 @@ def _surnames_in(segment: str) -> list[str]:
         if not re.sub(r"(?:\band\b|[\s,;&.…])+", "", rest):
             return [s.strip() for s in apa]
 
-    names = [n.strip() for n in re.split(r",\s*(?:and\s+|&\s*)?|\s+and\s+|\s*[&;]\s*", segment) if n.strip()]
+    # Chicago / MLA with initials: only the first name is inverted,
+    # "Surname, A., B. Second, and C. Third".
+    first = re.match(rf"({_SURNAME}),[ \t]*{_INITIALS}", segment)
+    if first:
+        others = [_IEEE_AUTHOR_RE.match(n) for n in _name_list(segment[first.end():])]
+        if others and all(others):
+            return [first.group(1).strip()] + [m.group(1).strip() for m in others]
+
+    names = _name_list(segment)
     found = []
     for name in names:
         m = _VAN_AUTHOR_RE.match(name) or _IEEE_AUTHOR_RE.match(name)
@@ -263,6 +282,8 @@ def author_surnames(entry: str) -> list[str]:
     quote = re.search(r"[\"“‘]", text)
     if quote:
         head = text[:quote.start()].strip(" ,.")
+        # Chicago author-date puts the year between authors and title.
+        head = re.sub(r"[.,]?\s*\b(?:19|20)\d{2}[a-z]?$", "", head).strip(" ,.")
         found = _surnames_in(head) or _surnames_in(head + ".")
         if found:
             return found
