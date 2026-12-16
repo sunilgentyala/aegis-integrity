@@ -10,7 +10,7 @@ from unittest.mock import patch
 import pytest
 
 from aegis.core import references as R
-from aegis.core.document import DocumentParser
+from aegis.core.document import DocumentParser, ParsedReference
 from aegis.core.pipeline import AEGISPipeline, PipelineConfig
 from aegis.detectors.citation import CitationIntegrityDetector
 
@@ -287,3 +287,53 @@ def test_title_is_not_cut_at_vs_or_at_a_wrapped_hyphen():
     title = det._extract_title_from_raw(
         "Ma, Y. (2023). AI vs. Human - analysis of scientific con\u2011\ntent. arXiv.")
     assert title == "AI vs. Human - analysis of scientific content"
+
+
+def _pdf_page(first: str, second: str, year: int) -> str:
+    return (f"{first}, A. ({year}). A study of one thing in detail. Journal of\n"
+            f"Things, 3(1), 1-9.\n{second}, B. ({year}). A study of another thing. "
+            f"Journal of\nThings, 4(2), 10-19.")
+
+
+def test_page_break_does_not_turn_each_page_into_one_entry():
+    block = _pdf_page("Abel", "Baker", 2019) + "\n\n" + _pdf_page("Clark", "Dunn", 2020)
+    entries = R.split_entries(block)
+    assert [e.split(",")[0] for e in entries] == ["Abel", "Baker", "Clark", "Dunn"]
+
+
+@pytest.mark.parametrize("entry, expected", [
+    ("Bonettini, M., T. Johnston-Cox, and D. Xie. 2011. “Effect of cold water "
+     "immersion on muscle”. Journal of Rehabilitation 90 (5): 356-63.",
+     ["Bonettini", "Johnston-Cox", "Xie"]),
+    ("Connell, W., and C. LUTHANS. “Crystal Growth in Gel Media”. Bulletin of "
+     "Materials Science, vol. 4, 1982.", ["Connell", "LUTHANS"]),
+    ("Eastwood, L. 1981. “Early Human Experience”. Developmental Psychology 17.",
+     ["Eastwood"]),
+])
+def test_initial_style_author_lists_are_read(entry, expected):
+    assert R.author_surnames(entry) == expected
+
+
+@pytest.mark.parametrize("cited, verdict", [
+    ("Integration of Basic Science and Clinical Medicine", "VALID"),
+    ("Integration of Basic Science", "MISMATCH"),
+    ("Teaching anatomy with virtual reality headsets", "MISMATCH"),
+])
+def test_subtitle_may_be_left_off_but_the_main_title_may_not(cited, verdict):
+    main = "Integration of Basic Science and Clinical Medicine"
+    result = CitationIntegrityDetector()._build_comparison_verdict(
+        ParsedReference(raw="", authors=[], year=None, title=cited, doi=None,
+                        url=None, journal=None, cite_key="[1]", line_number=None),
+        "10.1/x", cited, None, [], cited,
+        f"{main}: The Innovative Approach of the Cadaver Biopsy Project at the "
+        "Boston University School of Medicine", [], None, None, None,
+        main_title=main)
+    assert result.verdict == verdict
+
+
+def test_wrapped_issue_number_is_not_reference_number_one():
+    block = ("Arden, T. 2019. \u201cA study\u201d. Journal of Things 12\n"
+             "(1): 1-17. https://doi.org/10.1000/a1.\n"
+             "Brook, L. 2020. \u201cAnother study\u201d. Journal of Things 4 (2): 10-19.")
+    entries = R.split_entries(block)
+    assert [e.split(",")[0] for e in entries] == ["Arden", "Brook"]
