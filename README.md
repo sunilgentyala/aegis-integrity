@@ -7,7 +7,7 @@
 Teaching a course? Read the [instructor guide](docs/INSTRUCTORS.md) first. AI-text detection is experimental and [did not catch AI text in our tests](benchmarks/ai_false_positives/results.md).
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.7.0-blue?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-3.7.1-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-brightgreen?style=for-the-badge" alt="Python">
   <img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/local-first-orange?style=for-the-badge" alt="Local-first">
@@ -144,7 +144,7 @@ full check doesn't wait on them.
 synthetic paper with invented references and simulated Crossref answers, and
 shows each verdict: valid, mismatch, invented DOI, and "could not verify"
 (timeouts, other registration agencies). Reproduce it offline with
-`python benchmarks/citations/run_eval.py`; results and the one known miss are in
+`python benchmarks/citations/run_eval.py`; results are in
 [benchmarks/](benchmarks/README.md).
 
 ---
@@ -771,7 +771,7 @@ If you use AEGIS in your research, please cite the software:
   author    = {Gentyala, Sunil},
   title     = {{AEGIS}: Offline Academic Integrity Checker},
   year      = {2026},
-  version   = {3.7.0},
+  version   = {3.7.1},
   url       = {https://github.com/sunilgentyala/aegis-integrity}
 }
 ```
@@ -805,6 +805,23 @@ Website: [sunilgentyala.github.io/aegis-integrity](https://sunilgentyala.github.
 ---
 
 ## Changelog
+
+### v3.7.1 (December 2026)
+Fixes from an external review.
+- **FIX:** APA, Harvard, MLA, Chicago and other unnumbered reference lists are split into
+  separate references (one paper went from 1 detected reference to all 46).
+- **FIX:** Invented authors on a real title or DOI are reported as a mismatch.
+- **FIX:** A title search no longer marks a reference VALID when the authors differ, and the
+  report shows the title the reference gives.
+- **FIX:** Years are no longer read from arXiv identifiers; arXiv titles are now checked.
+- **FIX:** DOIs with zero-width spaces or line breaks are read; offline mode keeps them.
+- **FIX:** "references" at the end of a title or sentence is no longer taken for the list
+  heading, so body text is not sent to Crossref.
+- **FIX:** A list that cannot be read is reported as not checked.
+- **FIX:** Crossref requests stay within its published limits, so long lists no longer come
+  back partly unverified; redirected DOIs are followed; arXiv DOIs are checked at DataCite.
+- **CHANGED:** Two or more confirmed citation problems count toward the overall risk, even
+  in a short list or when fewer than 80% of references could be verified.
 
 ### v3.7.0 (December 2026)
 - **NEW: `aegis report`** and the MCP tool `aegis_integrity_report`: offline similarity

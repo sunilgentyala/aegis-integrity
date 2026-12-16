@@ -48,19 +48,11 @@ and no match; no DOI but a matching title search.
 ### Current results
 
 See [`citations/results.md`](citations/results.md). As of this commit:
-11 of 12 verdicts match, 4 of 5 real problems are flagged, and **no correct or
+12 of 12 verdicts match, all 5 real problems are flagged, and **no correct or
 unverifiable reference is labelled fabricated**. That last property is the
 most important one: a timeout, a rate limit or a DOI held by another agency
-must never become "hallucinated".
-
-### Known miss
-
-**Wrong first author (reference 10) is not detected.** The reference parser
-does not extract author names from IEEE-style strings such as
-`M. Fischer, "Title," ...`, so `CitationIntegrityDetector` has no claimed
-author to compare. Title and year checks still work. Fixing author extraction
-is tracked as a contribution idea in
-[`docs/community/good-first-issues.md`](../docs/community/good-first-issues.md).
+must never become "hallucinated". These are synthetic cases that exercise code
+paths, not a measure of accuracy on real bibliographies.
 
 ### What the metrics mean
 
