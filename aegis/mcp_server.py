@@ -29,8 +29,10 @@ import sys
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
+
 from mcp.types import ToolAnnotations
 
+from aegis import __version__
 from aegis.paths import aegis_home, default_index_dir, default_report_dir, load_env_file
 
 # Never read ./.env here: the MCP client picks the working directory, which may
@@ -38,6 +40,8 @@ from aegis.paths import aegis_home, default_index_dir, default_report_dir, load_
 load_env_file(os.environ.get("AEGIS_ENV_FILE") or aegis_home() / ".env")
 
 mcp = FastMCP("aegis-integrity")
+# Report the AEGIS version to clients, not the version of the MCP library.
+mcp._mcp_server.version = __version__
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".tex", ".txt", ".md"}
 MAX_FILE_BYTES = int(os.environ.get("AEGIS_MAX_FILE_MB", "50")) * 1024 * 1024

@@ -38,6 +38,7 @@ from aegis.core.document import DocumentParser, ParsedDocument
 from aegis.detectors.ngram import NGramDetector, NGramMatch
 from aegis.detectors.semantic import SemanticDetector, SemanticMatch
 from aegis.detectors.ai_detector import AIContentDetector, AIDetectionResult
+from aegis.core import references
 from aegis.detectors.citation import CitationIntegrityDetector, CitationVerdict
 from aegis.detectors.stylometric import StylometricAnalyzer, StyleAnalysisResult
 from aegis.detectors.self_plagiarism import (
@@ -198,6 +199,8 @@ class AnalysisReport:
     # ambiguous on its own -- it means both "ran and found nothing" and
     # "didn't run at all" unless this is checked too.
     detector_status: dict = field(default_factory=dict)
+    # Set when the reference list could not be split into references.
+    reference_list_warning: Optional[str] = None
 
 
 class AEGISPipeline:
@@ -317,6 +320,27 @@ class AEGISPipeline:
             self._self_plag.load_prior_works(prior_works)
             logger.info("Prior works loaded: %d documents", len(prior_works))
 
+    @staticmethod
+    def _reference_list_unreadable(parsed, report) -> bool:
+        """Say so when the reference list cannot be split into references,
+        instead of judging the paper on a list that was never read."""
+        refs = parsed.references
+        merged = [r for r in refs if references.looks_merged(r.raw)]
+        if not refs:
+            if references.reference_block(parsed.full_text) is None:
+                return False
+        elif not merged:
+            return False
+        elif len(merged) * 2 < len(refs):
+            report.reference_list_warning = (
+                f"{len(merged)} reference list entry(ies) appear to hold more than "
+                "one reference; check those by hand")
+            return False
+        report.reference_list_warning = (
+            "A reference list was found but could not be read, so the references "
+            "were NOT checked")
+        return True
+
     # ------------------------------------------------------------------
     # Main analysis
     # ------------------------------------------------------------------
@@ -393,6 +417,9 @@ class AEGISPipeline:
         # 4. Citation integrity
         if not self._citation:
             _status("citation", "disabled")
+        elif self._reference_list_unreadable(parsed, report):
+            report.citation_summary = self._citation.summary([])
+            _status("citation", "unavailable", report.reference_list_warning)
         elif not parsed.references:
             _status("citation", "unavailable", "no references detected in document")
         else:
@@ -650,6 +677,8 @@ class AEGISPipeline:
         self, report: AnalysisReport
     ) -> tuple[str, list[str]]:
         flags: list[str] = []
+        if report.reference_list_warning:
+            flags.append(f"[References] {report.reference_list_warning}.")
 
         # Collect flags from individual detectors
         if report.stylometric_result:

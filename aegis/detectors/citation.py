@@ -26,16 +26,20 @@ https://doi.org/10.1038/s41598-023-41032-5).
 """
 
 from __future__ import annotations
+import copy
 import re
 import time
 import random
 import logging
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Optional
 
 import requests
 from urllib.parse import quote
+
+from aegis.core import references
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +93,14 @@ class CitationIntegrityDetector:
     MAX_RETRY_WAIT = 10.0
     _RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
+    # Crossref's published limits for anonymous use: one request at a time,
+    # 5 a second for single records and 1 a second for searches. Staying
+    # inside them avoids references coming back as UNAVAILABLE.
+    RECORD_INTERVAL = 0.21
+    SEARCH_INTERVAL = 1.05
+    _crossref_lock = threading.Lock()
+    _next_request_at = 0.0
+
     PUBMED_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
     DATACITE_BASE = "https://api.datacite.org/dois"
 
@@ -122,6 +134,22 @@ class CitationIntegrityDetector:
             self._session = session
         return self._session
 
+    def _paced_get(self, session, url: str, **kwargs):
+        """One request; Crossref calls are serialised and spaced out."""
+        if not url.startswith(self.CROSSREF_BASE):
+            return session.get(url, **kwargs)
+        cls = CitationIntegrityDetector
+        with cls._crossref_lock:
+            wait = cls._next_request_at - time.monotonic()
+            if wait > 0:
+                threading.Event().wait(wait)  # spacing, not back-off
+            interval = (self.SEARCH_INTERVAL if "params" in kwargs
+                        else self.RECORD_INTERVAL)
+            try:
+                return session.get(url, **kwargs)
+            finally:
+                cls._next_request_at = time.monotonic() + interval
+
     def _get(self, url: str, **kwargs):
         """GET with exponential backoff on 429/5xx and network errors.
 
@@ -134,7 +162,7 @@ class CitationIntegrityDetector:
         for attempt in range(1, self.MAX_ATTEMPTS + 1):
             wait = self.BACKOFF_SECONDS * 2 ** (attempt - 1)
             try:
-                r = session.get(url, **kwargs)
+                r = self._paced_get(session, url, **kwargs)
             except _NETWORK_EXCEPTIONS:
                 if attempt == self.MAX_ATTEMPTS:
                     raise
@@ -164,11 +192,22 @@ class CitationIntegrityDetector:
             return list(pool.map(self._verify_one, refs))
 
     def _verify_one(self, ref) -> CitationVerdict:
+        verdict = self._check_one(ref)
+        # Always show what the reference itself says, so a problem can be seen.
+        if not verdict.claimed_title:
+            verdict.claimed_title = ref.title or self._extract_title_from_raw(ref.raw or "")
+        return verdict
+
+    def _check_one(self, ref) -> CitationVerdict:
         doi = ref.doi
         raw = ref.raw or ""
         claimed_year = ref.year
         claimed_authors = ref.authors or []
         claimed_title = ref.title or self._extract_title_from_raw(raw)
+
+        if self.offline and doi:
+            # Keep the DOI: it was read from the reference, just not looked up.
+            return self._unresolvable(ref, doi, "offline mode, DOI not checked")
 
         if self.offline or not doi:
             # Try title-based lookup if no DOI -- but only when the title is
@@ -199,10 +238,23 @@ class CitationIntegrityDetector:
                 crossref_url=None,
             )
 
+        # arXiv DOIs are registered with DataCite, so skip the two Crossref
+        # calls that would only say so.
+        if doi.lower().startswith("10.48550/"):
+            verdict = self._lookup_datacite(ref, doi)
+            if verdict is not None:
+                return verdict
+
         # --- Resolve DOI via Crossref ---
         try:
             url = f"{self.CROSSREF_BASE}/{_safe_doi(doi)}"
             r = self._get(url)
+            # Crossref redirects an alias DOI to its current record. Follow
+            # it, but only to another record on the same service.
+            if r.status_code in (301, 302):
+                target = r.headers.get("Location", "")
+                if target.startswith("/works/"):
+                    r = self._get(self.CROSSREF_BASE + target[len("/works"):])
             if r.status_code == 404:
                 return self._handle_crossref_404(ref, doi, url)
             if r.status_code == 429 or r.status_code >= 500:
@@ -313,17 +365,29 @@ class CitationIntegrityDetector:
                 verdict = "MISMATCH"
                 confidence -= 0.35
 
-        # Author check (at least first author family name)
-        if claimed_authors and resolved_authors:
-            first_claimed = claimed_authors[0].split()[-1].lower()
-            first_resolved = resolved_authors[0].split()[0].lower()
-            if first_claimed and first_resolved and first_claimed not in first_resolved:
+        # Author check: every surname the reference names should be on the record
+        claimed = [self._surname(a) for a in claimed_authors]
+        claimed = [a for a in claimed if references.fold(a)]
+        record = [self._family(a) for a in resolved_authors]
+        if claimed and record:
+            missing = [a for a in claimed if not self._on_record(a, record)]
+            if claimed[0] in missing:
                 issues.append(
-                    f"First-author mismatch: claimed '{first_claimed}', "
-                    f"actual '{first_resolved}'")
-                if verdict != "MISMATCH":
-                    verdict = "MISMATCH"
+                    f"First-author mismatch: claimed '{claimed[0]}', "
+                    f"actual '{record[0]}'")
+                verdict = "MISMATCH"
                 confidence -= 0.2
+            elif len(missing) > 1:
+                issues.append(
+                    "Authors not on the published record: "
+                    + ", ".join(missing[:5]))
+                verdict = "MISMATCH"
+                confidence -= 0.2
+            elif missing:
+                issues.append(
+                    f"Author '{missing[0]}' is not on the published record; "
+                    "check the spelling")
+                confidence -= 0.05
 
         confidence = max(0.0, round(confidence, 2))
         if verdict == "MISMATCH" and confidence < 0.3:
@@ -346,30 +410,109 @@ class CitationIntegrityDetector:
             crossref_url=source_url,
         )
 
+    @staticmethod
+    def _surname(author: str) -> str:
+        """Surname from "Surname, Given", "Surname AB" or "Given Surname"."""
+        author = author.strip()
+        if "," in author:
+            return author.split(",")[0].strip()
+        author = re.sub(r"(?<=\S)\s+[A-Z]{1,3}\.?$", "", author)
+        parts = author.split()
+        return parts[-1] if parts else ""
+
+    @staticmethod
+    def _family(resolved_author: str) -> str:
+        """Family name from a resolved "Family G" string."""
+        return re.sub(r"\s+\S$", "", resolved_author.strip())
+
+    @staticmethod
+    def _on_record(surname: str, record: list[str]) -> bool:
+        name = references.fold(surname)
+        for family in record:
+            other = references.fold(family)
+            if name == other:
+                return True
+            # Compound and particle names: "Oijen" / "van Oijen".
+            if min(len(name), len(other)) >= 4 and (name in other or other in name):
+                return True
+        return False
+
     def _lookup_by_title(self, ref, title: str) -> CitationVerdict:
-        """Search Crossref by title when no DOI is present."""
+        """Search Crossref by title when no DOI is present.
+
+        A similar title is not proof that the record is the work cited: an
+        invented reference can sit close to a real one. The record is only
+        used when the authors agree, or, where no authors can be read, when
+        the title is all but identical.
+        """
         try:
             params = {
                 "query.title": title[:120],
-                "rows": 1,
+                "rows": 3,
                 "mailto": self.email,
             }
             r = self._get(self.CROSSREF_BASE, params=params)
+            if r.status_code == 429 or r.status_code >= 500:
+                return self._unavailable(
+                    ref, None, f"Crossref HTTP {r.status_code} (rate-limited or down)")
             if r.status_code != 200:
                 raise ValueError(f"HTTP {r.status_code}")
             items = r.json().get("message", {}).get("items", [])
             if not items:
                 return self._no_doi_verdict(ref, "No Crossref match found by title")
-            best = items[0]
-            resolved_title = (best.get("title") or [""])[0]
-            sim = self._string_similarity(title.lower(), resolved_title.lower())
-            if sim < self.min_title_sim:
-                return self._no_doi_verdict(
+
+            claimed = [self._surname(a) for a in (ref.authors or [])]
+            claimed = [a for a in claimed if references.fold(a)]
+            best_sim, near_miss = 0.0, None
+            for item in items:
+                found_title = (item.get("title") or [""])[0]
+                sim = self._string_similarity(title.lower(), found_title.lower())
+                best_sim = max(best_sim, sim)
+                if sim < self.min_title_sim:
+                    continue
+                record = [a.get("family") or a.get("name") or ""
+                          for a in item.get("author", [])]
+                record = [a for a in record if a]
+                if claimed and record:
+                    if not self._on_record(claimed[0], record):
+                        near_miss = near_miss or (found_title, "has different authors")
+                        continue
+                years = {
+                    str(item[f]["date-parts"][0][0])
+                    for f in ("published-print", "published-online", "issued")
+                    if (item.get(f) or {}).get("date-parts", [[None]])[0][:1] not in ([], [None])
+                }
+                if ref.year and years and not any(
+                        abs(int(ref.year) - int(y)) <= 1 for y in years):
+                    # A later reprint or repost, or another edition.
+                    near_miss = near_miss or (
+                        found_title, f"is dated {min(years)}, not {ref.year}")
+                    continue
+                if not (claimed and record) and sim < 0.9:
+                    near_miss = near_miss or (
+                        found_title, "has a similar but not identical title")
+                    continue
+
+                found = copy.copy(ref)
+                found.doi = item.get("DOI")
+                found.title = found_title
+                verdict = self._verify_one(found)
+                # Report what the reference says, not what was found for it.
+                verdict.claimed_title = title
+                verdict.issues.append(
+                    f"No DOI given; matched by title to '{found_title[:80]}'")
+                return verdict
+
+            if near_miss:
+                verdict = self._no_doi_verdict(
                     ref,
-                    f"Title-based lookup found dissimilar result (sim={sim:.2f})")
-            ref.doi = best.get("DOI")
-            ref.title = resolved_title
-            return self._verify_one(ref)
+                    f"No DOI given. The closest Crossref record ('{near_miss[0][:80]}') "
+                    f"{near_miss[1]}, so this reference is not confirmed; check it by hand")
+            else:
+                verdict = self._no_doi_verdict(
+                    ref, f"Title-based lookup found dissimilar result (sim={best_sim:.2f})")
+            verdict.claimed_title = title
+            return verdict
         except Exception as ex:
             return self._no_doi_verdict(ref, str(ex))
 
@@ -486,7 +629,8 @@ class CitationIntegrityDetector:
         resolved_journal = (attrs.get("container") or {}).get("title")
 
         return self._build_comparison_verdict(
-            ref, doi, ref.raw or "", ref.year, ref.authors or [], ref.title,
+            ref, doi, ref.raw or "", ref.year, ref.authors or [],
+            ref.title or self._extract_title_from_raw(ref.raw or ""),
             resolved_title, resolved_authors, resolved_year, resolved_journal,
             f"https://doi.org/{doi}",
         )
@@ -558,6 +702,12 @@ class CitationIntegrityDetector:
         r"^(?:[A-Z][a-zA-Z\-']*,?\s*)?(?:and\s+)?[A-Z]\.?$")
 
     def _extract_title_from_raw(self, raw: str) -> Optional[str]:
+        # Undo PDF line wrapping: a non-breaking hyphen at a line end only
+        # marks the break, a plain hyphen is part of the word.
+        raw = re.sub(r"[\u2010\u2011][ \t]*\n[ \t]*", "", raw)
+        raw = re.sub(r"(?<=\w)-[ \t]*\n[ \t]*(?=\w)", "-", raw)
+        raw = re.sub(r"\s*\n\s*", " ", raw)
+
         # Most citation styles (IEEE, ACM, many journals) quote the title
         # verbatim -- this is a much more reliable signal than guessing from
         # sentence-split position, and unaffected by how many periods
@@ -585,6 +735,14 @@ class CitationIntegrityDetector:
         )
         if single_quoted:
             return single_quoted.group(1).strip()
+
+        # Author-date styles (APA, Harvard, Springer): the title follows the year.
+        dated = re.search(r"\((?:19|20)\d{2}[a-z]?(?:,[^)]{0,30})?\)\.?\s+", raw)
+        if dated and references.author_surnames(raw):
+            title = re.split(r"(?<=[^A-Z])(?<!\bvs)(?<!\bcf)[.?!](?:\s+|$)", raw[dated.end():], maxsplit=1)[0]
+            title = re.sub(r"\s+", " ", title).strip()
+            if 10 < len(title) < 300 and not title.lower().startswith("http"):
+                return title
 
         # Fallback for styles that don't quote the title: split on ". " and
         # skip any part that looks like a leftover author-initial fragment
@@ -632,6 +790,7 @@ class CitationIntegrityDetector:
     # not the same claim as one out of thirty) -- report INCONCLUSIVE instead.
     MIN_REFERENCES_FOR_ASSESSMENT = 5
     MIN_COVERAGE_FOR_ASSESSMENT = 0.80
+    MIN_FLAGGED_TO_ASSESS = 2
 
     # Verdicts where AEGIS actually obtained authoritative metadata (from
     # Crossref or DataCite) to compare against the claim -- as opposed to
@@ -669,7 +828,10 @@ class CitationIntegrityDetector:
         verified = sum(1 for v in verdicts if v.verdict in self._VERIFIED_VERDICTS)
         coverage = round(verified / total, 3) if total else 0.0
 
-        inconclusive = (
+        # A short list or low coverage makes a clean result, or a single
+        # flag, unreliable. It must not hide problems already confirmed in
+        # several references: web pages and books without DOIs are normal.
+        inconclusive = flagged < self.MIN_FLAGGED_TO_ASSESS and (
             total < self.MIN_REFERENCES_FOR_ASSESSMENT
             or coverage < self.MIN_COVERAGE_FOR_ASSESSMENT
         )

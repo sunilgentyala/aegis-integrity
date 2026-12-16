@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from aegis.core import references
+
 
 @dataclass
 class ParsedSection:
@@ -30,13 +32,6 @@ class ParsedReference:
     journal: Optional[str]
     cite_key: Optional[str]     # BibTeX key or in-text marker
     line_number: Optional[int]
-
-
-_REFERENCES_HEADING_RE = re.compile(
-    r"^[ \t]*(?:\d+\.?[ \t]+)?(?:references|bibliography|works cited|literature cited)"
-    r"[ \t]*:?[ \t]*$",
-    re.IGNORECASE | re.MULTILINE,
-)
 
 
 @dataclass
@@ -67,7 +62,7 @@ class ParsedDocument:
         # The last one is used because the word also appears in running
         # text and in tables of contents; it must also sit past the first
         # third of the document so a front-matter heading can't empty it.
-        headings = list(_REFERENCES_HEADING_RE.finditer(self.full_text))
+        headings = list(references.HEADING_RE.finditer(self.full_text))
         if headings and headings[-1].start() > len(self.full_text) // 3:
             return self.full_text[:headings[-1].start()]
         if not self.sections:
@@ -107,7 +102,7 @@ class DocumentParser:
         pages_text = []
         for page in doc:
             pages_text.append(page.get_text("text"))
-        full_text = "\n".join(pages_text)
+        full_text = references.clean_text("\n".join(pages_text))
         doc.close()
 
         sections = self._extract_sections_heuristic(full_text)
@@ -137,7 +132,7 @@ class DocumentParser:
         # the text, so the entire document collapses into one "paragraph" and
         # paragraph-level AI/n-gram detection silently degrades to
         # document-level for every DOCX submission.
-        full_text = "\n\n".join(paras)
+        full_text = references.clean_text("\n\n".join(paras))
 
         table_text = self._extract_docx_table_text(doc)
         if table_text:
@@ -146,7 +141,9 @@ class DocumentParser:
         sections = self._extract_sections_heuristic(full_text)
         abstract = self._extract_abstract(full_text)
         title = paras[0] if paras else None
-        refs = self._extract_references_heuristic(full_text)
+        # One paragraph is one reference; table text is left out.
+        refs = self._extract_references_heuristic(
+            "\n\n".join(paras), paragraphs=True)
 
         return ParsedDocument(
             path=str(path), format="docx",
@@ -393,15 +390,12 @@ class DocumentParser:
                 return line
         return None
 
-    def _extract_references_heuristic(self, text: str) -> list[ParsedReference]:
-        refs = []
-        # Find reference section
-        ref_match = re.search(
-            r"(?:References|Bibliography|REFERENCES)\s*\n(.*)",
-            text, re.DOTALL | re.IGNORECASE)
-        if not ref_match:
+    def _extract_references_heuristic(
+            self, text: str, paragraphs: bool = False) -> list[ParsedReference]:
+        text = references.clean_text(text)
+        ref_block = references.reference_block(text)
+        if ref_block is None:
             return []
-        ref_block = ref_match.group(1)
         # Drop running headers/footers (journal name + year, author running
         # head, page numbers) that PDF extraction interleaves into the
         # reference list; left in, "... Control 115 (2026) 109428" becomes
@@ -414,18 +408,18 @@ class DocumentParser:
         ref_block = "\n".join(
             line for line in ref_block.splitlines()
             if line_counts.get(line.strip(), 0) < 3
+            or line.strip().startswith(("Accessed", "http", "Retrieved"))
         )
-        # Split on numbered entries [1] or (1) or line starts
-        entries = re.split(r"\n\s*(?:\[\d+\]|\(\d+\)|(?:\d+\.))\s+", ref_block)
+        refs = []
+        entries = references.split_entries(ref_block, paragraphs=paragraphs)
         for i, entry in enumerate(entries):
             entry = entry.strip()
             if len(entry) < 20:
                 continue
-            doi = self._extract_doi(entry)
             refs.append(ParsedReference(
-                raw=entry, authors=[],
-                year=self._extract_year(entry),
-                title=None, doi=doi, url=None, journal=None,
+                raw=entry, authors=references.author_surnames(entry),
+                year=references.publication_year(entry),
+                title=None, doi=self._extract_doi(entry), url=None, journal=None,
                 cite_key=f"ref_{i}", line_number=None,
             ))
         return refs
@@ -436,39 +430,18 @@ class DocumentParser:
         # continues like a DOI suffix: starts lowercase/digit, 4+ characters,
         # and contains a letter or dot. A following word such as "Accessed"
         # or a bare page number ("15") from a page footer is never glued on.
+        # arXiv DOIs can wrap between the two halves of the identifier
+        # ("arXiv.2304.\n05193"), where the second half is digits only.
+        text = re.sub(r"(arXiv\.\d{4}\.)[ \t]*\n[ \t]*(?=\d{4,5}\b)", r"\1",
+                      text, flags=re.IGNORECASE)
         m = re.search(
-            r"10\.\d{4,}/\S+"
-            r"(?:(?<=[./_-])[ \t]*\n[ \t]*(?=[a-z0-9]\S{3,})(?=\S*[a-z.])\S+)*",
+            r"10\.\d{4,}/(?:[ \t]*\n[ \t]*(?=[a-z0-9]))?\S+"
+            r"(?:(?<=[./_-])[ \t]*\n[ \t]*(?=[a-z0-9]\S{3,})(?=\S*[a-z.]|\d+-\d)\S+)*",
             text)
         if not m:
             return None
-        return re.sub(r"\s+", "", m.group(0)).rstrip(".,;)")
+        doi = re.sub(r"\s+", "", m.group(0)).rstrip(".,;)/")
+        return doi.replace("\u2010", "-").replace("\u2011", "-")
 
     def _extract_year(self, text: str) -> Optional[str]:
-        # A reference entry can contain several 4-digit "19xx"/"20xx"-shaped
-        # numbers that are not the publication year: a page/article number
-        # ("p. 1947"), the second half of a page range ("pp. 2057-2064"), or
-        # a conference name that embeds the event year while the proceedings
-        # were published later ("CRITIS 2016" proceedings published 2017).
-        # Strip a trailing DOI first, since DOI suffixes often contain their
-        # own unrelated digit runs.
-        doi_m = re.search(r"\bDOI\s*:", text, re.IGNORECASE)
-        search_text = text[:doi_m.start()] if doi_m else text
-
-        candidates = []
-        for m in re.finditer(r"\b(19|20)\d{2}\b", search_text):
-            before = search_text[max(0, m.start() - 10):m.start()]
-            if re.search(r"(?:p\.|pp\.|vol\.|no\.|[-–—])\s*$",
-                         before, re.IGNORECASE):
-                continue
-            # ...or the start of a page range: "(2022) 2049-2065".
-            if re.match(r"\s*[-–—]\s*\d", search_text[m.end():m.end() + 4]):
-                continue
-            candidates.append(m.group(0))
-
-        if not candidates:
-            return None
-        # A correctly formatted citation states its publication year once,
-        # near the end of the entry (after the venue, which can itself embed
-        # an earlier year) -- prefer the last surviving candidate.
-        return candidates[-1]
+        return references.publication_year(text)
