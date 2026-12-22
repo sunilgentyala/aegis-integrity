@@ -292,3 +292,7 @@ class TestIOPProfile:
         assert checks["Abstract free of references, table/figure numbers and displayed equations"] == "NEEDS_REVIEW"
         assert checks["Funding disclosure"] == "NEEDS_REVIEW"
         assert checks["Data Availability Statement"] == "NEEDS_REVIEW"
+
+    def test_competing_interests_heading_accepted(self):
+        text = _iop_paper("We study a solver.", "Competing interests\nThe authors declare no competing interests.\n")
+        assert self._checks(text)["Declaration of Competing Interest"] == "PASS"

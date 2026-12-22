@@ -24,7 +24,8 @@ _CREDIT_STATEMENT_RE = re.compile(
 )
 _CONFLICT_OF_INTEREST_RE = re.compile(
     r"declaration\s+of\s+competing\s+interest|declaration\s+of\s+interest|"
-    r"conflicts?\s+of\s+interest",
+    r"conflicts?\s+of\s+interest|"
+    r"\b(?:no|competing)\s+(?:competing\s+|financial\s+)?interests?\b",
     re.IGNORECASE,
 )
 _DATA_AVAILABILITY_RE = re.compile(r"data\s+availability", re.IGNORECASE)
