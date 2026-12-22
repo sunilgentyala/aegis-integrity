@@ -31,6 +31,14 @@ _DATA_AVAILABILITY_RE = re.compile(r"data\s+availability", re.IGNORECASE)
 _HIGHLIGHTS_HEADING_RE = re.compile(r"^\s*highlights\s*$", re.IGNORECASE | re.MULTILINE)
 _HIGHLIGHTS_BULLET_RE = re.compile(r"^\s*(?:[-•*]|\d+[.)])\s+(.*\S)\s*$", re.MULTILINE)
 
+_FLOAT_REF_RE = re.compile(r"\b(?:table|figure|fig\.)\s*\d", re.IGNORECASE)
+_EQUATION_REF_RE = re.compile(r"\b(?:equation|eq\.|eqn\.?)\s*\(?\d", re.IGNORECASE)
+_FUNDING_RE = re.compile(
+    r"^\s*funding\b|\bfunded\s+by\b|\bsupported\s+by\b|\bno\s+(?:external\s+|specific\s+)?funding\b|"
+    r"\bgrant\s+(?:number|no\.)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
 
 @dataclass
 class ComplianceCheck:
@@ -94,6 +102,9 @@ class GuidelineComplianceChecker:
         checks.append(self._check_keyword_count(profile))
         if profile.elsevier_house_style:
             checks.extend(self._check_elsevier_house_style(profile))
+        if profile.iop_house_style:
+            checks.append(self._check_abstract_content(profile))
+            checks.append(self._check_funding_statement(profile))
 
         if any(c.status == "NEEDS_REVIEW" for c in checks):
             overall = "NEEDS_REVIEW"
@@ -374,6 +385,40 @@ class GuidelineComplianceChecker:
             f"No Data Availability statement was found; an increasing number of "
             f"{profile.display_name} journals require one (e.g. \"Data will be made "
             f"available on request.\").",
+            source,
+        )
+
+    def _check_abstract_content(self, profile: GuidelineProfile) -> ComplianceCheck:
+        rule = "Abstract free of references, table/figure numbers and displayed equations"
+        source = profile.source_name
+        from aegis.guidelines.elsevier_pattern import _abstract
+        abstract = _abstract(self.full_text)
+        if not abstract:
+            return ComplianceCheck(rule, "NOT_ENOUGH_DATA",
+                                    "No Abstract section found in the manuscript text.", source)
+        found = []
+        if _NUMERIC_CITATION_RE.search(abstract) or _AUTHOR_YEAR_CITATION_RE.search(abstract):
+            found.append("a citation")
+        if _FLOAT_REF_RE.search(abstract):
+            found.append("a table or figure number")
+        if _EQUATION_REF_RE.search(abstract):
+            found.append("an equation reference")
+        if found:
+            return ComplianceCheck(rule, "NEEDS_REVIEW",
+                                    f"The abstract contains {', '.join(found)}.", source)
+        return ComplianceCheck(rule, "PASS",
+                                "No citations or numbered floats/equations found in the "
+                                "abstract. Acronyms are not checked.", source)
+
+    def _check_funding_statement(self, profile: GuidelineProfile) -> ComplianceCheck:
+        rule = "Funding disclosure"
+        source = profile.source_name
+        if _FUNDING_RE.search(self.full_text):
+            return ComplianceCheck(rule, "PASS", "A funding statement was found.", source)
+        return ComplianceCheck(
+            rule, "NEEDS_REVIEW",
+            "No funding statement was found; IOP requires all funding sources to be "
+            "disclosed. If there was none, saying so avoids an editorial query.",
             source,
         )
 

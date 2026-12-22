@@ -159,7 +159,7 @@ Listed and claimed by the maintainer on [Glama](https://glama.ai/mcp/servers/sun
 |---|---|---|
 | `aegis_analyze_paper` | Full integrity pipeline on a PDF/DOCX/TEX/TXT/MD | "Run a full integrity check on ~/drafts/paper.pdf" |
 | `aegis_check_citations` | Verify references against Crossref (finds hallucinated DOIs) | "Check the references in paper.docx" |
-| `aegis_check_guidelines` | Offline style pass vs IEEE, ACM, BCS, IET, ISACA, Elsevier, Springer Nature | "Is this ready for an Elsevier journal?" |
+| `aegis_check_guidelines` | Offline style pass vs IEEE, ACM, BCS, IET, ISACA, Elsevier, Springer Nature, IOP | "Is this ready for an Elsevier journal?" |
 | `aegis_compare_papers` | Overlap between two papers (conference vs journal version) | "Compare v1.docx and v2.docx" |
 | `aegis_index_add` | Add a paper to your local comparison corpus | "Add Smith2025.pdf to my corpus" |
 | `aegis_integrity_report` | Offline similarity percentage, match groups, hidden-character flags | "Run an integrity report on paper.pdf against ./sources" |
@@ -352,11 +352,12 @@ IEEE-specific one (or vice versa) is visible per venue instead of averaged away:
 | **ISACA** | ISACA Journal Article Submission Guidelines | **Third person required** ("avoid 'I' or 'you'"); 2,000-3,000 word target; endnotes, not numeric brackets |
 | **Elsevier** | Elsevier Guide for Authors / CRediT / Highlights / Declaration of Competing Interest policy pages | **Either US or UK spelling accepted, just not mixed**; requires a CRediT authorship statement, a Declaration of Competing Interest, and a Data Availability Statement; Highlights capped at 3-5 bullets x 85 characters |
 | **Springer Nature** | Springer journal Instructions for Authors / editorial policies (journal-level template; individual journals may override) | Abstract 150-250 words; 4-6 keywords; citation style varies by journal (reported as not verified); LLM use documented in Methods |
+| **IOP Publishing** | IOP author guidelines (Quantum Science and Technology journal page; individual journals may differ) | Abstract at most 300 words, without references or table/figure/equation numbers; funding, competing-interest and data availability statements |
 
 Results are `PASS` / `NEEDS_REVIEW` / `NOT_ENOUGH_DATA` -- advisory, never `FAIL`.
 These are style conventions, not academic-integrity findings; AEGIS does not
 claim to be a venue's editorial desk. Run via `aegis guidelines paper.pdf --venues
-IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER` (fast, no ML models at all) or opt in from `aegis
+IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER,IOP` (fast, no ML models at all) or opt in from `aegis
 analyze ... --guidelines all`.
 
 ---
@@ -442,7 +443,7 @@ aegis analyze paper.pdf --html report.html
 
 # Fast, offline-only scan: math + grammar + per-venue guideline compliance,
 # checked SEPARATELY for each requested venue -- no ML models at all:
-aegis guidelines paper.pdf --venues IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER --html guidelines.html
+aegis guidelines paper.pdf --venues IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER,IOP --html guidelines.html
 
 # Fold guideline compliance into the full analysis instead:
 aegis analyze paper.pdf --guidelines all --html report.html
