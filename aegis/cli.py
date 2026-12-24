@@ -71,6 +71,18 @@ def cli():
 # report: word-level similarity and integrity flags
 # ---------------------------------------------------------------------------
 
+def _check_guideline_venues(value: str, option: str) -> tuple[str, ...]:
+    """Split a comma-separated venue list, reject names that have no profile."""
+    from aegis.guidelines.profiles import GUIDELINE_PROFILES
+    names = tuple(v.strip().upper() for v in value.split(",") if v.strip())
+    bad = [v for v in names if v not in GUIDELINE_PROFILES]
+    if bad:
+        raise click.BadParameter(
+            f"unknown venue(s): {', '.join(bad)}. Use {', '.join(GUIDELINE_PROFILES)} or all.",
+            param_hint=option)
+    return names
+
+
 @cli.command()
 @click.argument("submission", type=click.Path(exists=True, dir_okay=False))
 @click.option("--source", "-s", "source_paths", multiple=True, type=click.Path(exists=True),
@@ -154,7 +166,7 @@ def report(submission, source_paths, index_dir, min_words, exclude_quotes,
 @click.option("--guidelines", default=None,
               help="Comma-separated subset of IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER,IOP to run "
                    "per-venue guideline compliance for, checked SEPARATELY per venue "
-                   "(default: none -- opt-in). Pass 'all' for all six.")
+                   "(default: none -- opt-in). Pass 'all' for every venue.")
 @click.option("--watermark-mode",
               type=click.Choice(["disabled", "experimental", "verified_scheme"]),
               default="experimental", show_default=True,
@@ -188,7 +200,7 @@ def analyze(
     if guidelines and guidelines.strip().lower() == "all":
         guideline_venues = DEFAULT_GUIDELINE_VENUES
     elif guidelines:
-        guideline_venues = tuple(v.strip() for v in guidelines.split(",") if v.strip())
+        guideline_venues = _check_guideline_venues(guidelines, "--guidelines")
     else:
         guideline_venues = ()
 
@@ -349,7 +361,7 @@ def guidelines(submission, venues, output_html):
 
     venue_list = (
         list(DEFAULT_GUIDELINE_VENUES) if venues.strip().lower() == "all"
-        else [v.strip() for v in venues.split(",") if v.strip()]
+        else list(_check_guideline_venues(venues, "--venues"))
     )
 
     cfg = PipelineConfig(

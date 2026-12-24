@@ -207,7 +207,7 @@ def _abs(file_path: str) -> str:
 def _check_venues(venues: str) -> str | None:
     bad = [v for v in venues.replace(" ", "").upper().split(",") if v and v not in VALID_VENUES]
     if bad:
-        return f"Unknown venue(s): {', '.join(bad)}. Use IEEE, ACM, BCS, IET, ISACA, ELSEVIER or all."
+        return f"Unknown venue(s): {', '.join(bad)}. Use {', '.join(sorted(VALID_VENUES - {'ALL'}))} or all."
     return None
 
 
@@ -312,7 +312,7 @@ def aegis_check_guidelines(file_path: str, venues: str = "all", html_report: boo
 
     Args:
         file_path: Absolute path to the paper file (PDF/DOCX/TEX/TXT/MD).
-        venues: Comma-separated subset of IEEE,ACM,BCS,IET,ISACA,ELSEVIER, or "all".
+        venues: Comma-separated subset of IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER,IOP, or "all".
         html_report: Save a self-contained HTML report. Default True.
     """
     if err := _check_file(file_path):
