@@ -152,7 +152,7 @@ def report(submission, source_paths, index_dir, min_words, exclude_quotes,
 @click.option("--no-grammar", is_flag=True,
               help="Skip grammar & language convention checking.")
 @click.option("--guidelines", default=None,
-              help="Comma-separated subset of IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER to run "
+              help="Comma-separated subset of IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER,IOP to run "
                    "per-venue guideline compliance for, checked SEPARATELY per venue "
                    "(default: none -- opt-in). Pass 'all' for all six.")
 @click.option("--watermark-mode",
@@ -320,7 +320,7 @@ def analyze(
 @cli.command()
 @click.argument("submission", type=click.Path(exists=True))
 @click.option("--venues", default="all", show_default=True,
-              help="Comma-separated subset of IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER, or "
+              help="Comma-separated subset of IEEE,ACM,BCS,IET,ISACA,ELSEVIER,SPRINGER,IOP, or "
                    "'all'. Each venue is checked SEPARATELY against its own sourced "
                    "style guidance -- see aegis/guidelines/profiles.py.")
 @click.option("--html", "output_html", default=None, type=click.Path(),

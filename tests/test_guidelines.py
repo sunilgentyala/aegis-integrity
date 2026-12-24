@@ -25,7 +25,7 @@ class TestProfileRegistry:
 
     def test_all_seven_venues_present(self):
         assert set(GUIDELINE_PROFILES.keys()) == {
-            "IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER",
+            "IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER", "IOP",
         }
 
     def test_default_venues_matches_registry(self):
@@ -44,8 +44,8 @@ class TestScansRunSeparately:
 
     def test_each_requested_venue_gets_its_own_result(self):
         results = _run_check("A plain sentence with no notable issues here.",
-                              ["IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER"])
-        assert set(results.keys()) == {"IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER"}
+                              ["IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER", "IOP"])
+        assert set(results.keys()) == {"IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER", "IOP"}
         for venue, res in results.items():
             assert res.venue == venue
             assert res.source_name  # every venue must cite its own source
@@ -266,3 +266,33 @@ class TestSpringerProfile:
         checks = {c.rule: c for c in _run_check(text, ["IEEE"])["IEEE"].checks}
         assert checks["Abstract length"].status == "NOT_ENOUGH_DATA"
         assert checks["Keyword count"].status == "NOT_ENOUGH_DATA"
+
+
+def _iop_paper(abstract: str, tail: str = "") -> str:
+    return f"A Sample Title\n\nAbstract\n{abstract}\n\n1 Introduction\nWe study it [1].\n{tail}"
+
+
+class TestIOPProfile:
+
+    def _checks(self, text):
+        return {c.rule: c.status for c in _run_check(text, ["IOP"])["IOP"].checks}
+
+    def test_complete_paper_passes(self):
+        text = _iop_paper("We study a solver.", "Funding\nNo external funding.\n"
+                          "Conflict of interest\nNone.\nData availability statement\nOn request.\n")
+        checks = self._checks(text)
+        assert checks["Abstract length"] == "PASS"
+        assert checks["Funding disclosure"] == "PASS"
+        assert checks["Data Availability Statement"] == "PASS"
+        assert checks["Declaration of Competing Interest"] == "PASS"
+
+    def test_long_abstract_with_citation_and_no_statements_flagged(self):
+        checks = self._checks(_iop_paper("word " * 301 + "[2] see Table 1"))
+        assert checks["Abstract length"] == "NEEDS_REVIEW"
+        assert checks["Abstract free of references, table/figure numbers and displayed equations"] == "NEEDS_REVIEW"
+        assert checks["Funding disclosure"] == "NEEDS_REVIEW"
+        assert checks["Data Availability Statement"] == "NEEDS_REVIEW"
+
+    def test_competing_interests_heading_accepted(self):
+        text = _iop_paper("We study a solver.", "Competing interests\nThe authors declare no competing interests.\n")
+        assert self._checks(text)["Declaration of Competing Interest"] == "PASS"

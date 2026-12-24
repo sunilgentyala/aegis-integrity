@@ -84,6 +84,7 @@ class GuidelineProfile:
     highlights_max_bullets: Optional[int] = None
     highlights_max_chars: Optional[int] = None
     elsevier_house_style: bool = False     # writing-pattern checks, see elsevier_pattern.py
+    iop_house_style: bool = False
     abstract_word_range: Optional[tuple[int, int]] = None   # (min, max) words, if stated
     keyword_count_range: Optional[tuple[int, int]] = None   # (min, max) keywords, if stated
 
@@ -321,10 +322,47 @@ GUIDELINE_PROFILES: dict[str, GuidelineProfile] = {
             "placed after the References section.",
         ),
     ),
+    "IOP": GuidelineProfile(
+        key="IOP",
+        display_name="IOP Publishing (journals)",
+        source_name="IOP Publishing author guidelines (Quantum Science and Technology "
+                     "journal page)",
+        # Official guidance, read December 2026. Individual IOP journals may
+        # differ, so always check the target journal's own page.
+        source_url="https://publishingsupport.iopscience.iop.org/journals/quantum-science-technology/",
+        spelling_variant="EITHER", spelling_variant_confidence="inferred",
+        allow_contractions=True, require_oxford_comma=False,
+        require_third_person=False, disallow_first_person_singular=False,
+        equation_ref_style=None,
+        equation_ref_note="The sourced IOP guidance does not prescribe a citation "
+                           "phrasing for equations.",
+        citation_style="varies",
+        word_count_range=None, discourage_bulleted_lists=False,
+        require_conflict_of_interest_statement=True,
+        require_data_availability_statement=True,
+        abstract_word_range=(1, 300),
+        iop_house_style=True,
+        notes=(
+            # Source: guidelines page above.
+            "The abstract should not normally exceed 300 words and should have no "
+            "undefined acronyms, table or figure numbers, references or equations.",
+            "All funding sources, with grant numbers, and all conflicts of interest "
+            "must be disclosed.",
+            "References use either Vancouver (numbered) or Harvard (author-year) "
+            "style, used consistently.",
+            "ORCID iDs for all authors and a CRediT author contribution statement "
+            "are recommended, not required.",
+            "A submission must not be under consideration elsewhere. No offline "
+            "check can verify this.",
+            # Source: the Quantum Science and Technology submission form (mc04),
+            # which states that the journal requires a data availability statement.
+            "A data availability statement is required by Quantum Science and Technology.",
+        ),
+    ),
 }
 
 DEFAULT_GUIDELINE_VENUES: tuple[str, ...] = (
-    "IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER",
+    "IEEE", "ACM", "BCS", "IET", "ISACA", "ELSEVIER", "SPRINGER", "IOP",
 )
 
 
