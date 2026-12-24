@@ -13,7 +13,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(__file__)
-VERSION = "v3.7.2"
+VERSION = "v3.8.0"
 
 BG = (13, 17, 23)
 PANEL = (22, 27, 34)

@@ -103,7 +103,7 @@
   </circle>
   <text x="560" y="91" font-family="'Segoe UI',Arial,sans-serif"
         font-size="15" font-weight="700" fill="#3fb950" letter-spacing="0.5">
-    v3.7.2  ·  AGPL-3.0  ·  Local-first
+    v3.8.0  ·  AGPL-3.0  ·  Local-first
   </text>
 
   <!-- Module count big stat -->
