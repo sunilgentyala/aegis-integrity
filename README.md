@@ -4,7 +4,7 @@
 
 **Check your own references before you submit. AEGIS finds invented and mismatched citations, plus overlap with papers you supply. Free, open source and local-first.**
 
-Teaching a course? Read the [instructor guide](docs/INSTRUCTORS.md) first. AI-text detection is experimental and [did not catch AI text in our tests](benchmarks/ai_false_positives/results.md).
+Teaching a course? Read the [instructor guide](docs/INSTRUCTORS.md) first. Using AEGIS? [Add yourself to ADOPTERS.md](ADOPTERS.md). AI-text detection is experimental and [did not catch AI text in our tests](benchmarks/ai_false_positives/results.md).
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-3.7.2-blue?style=for-the-badge" alt="Version">
@@ -184,7 +184,9 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 
 ## Support the project
 
-**Using AEGIS? Tell us (optional).** Share how you use it in the [pinned discussion](https://github.com/sunilgentyala/aegis-integrity/discussions/11) (public), or through this [short private form](https://docs.google.com/forms/d/e/1FAIpQLSeE7cSbesgIthr-6RyCB2Ab1vAQzT3LsuMAQEyFMEZMZPW1_g/viewform). Please do not include manuscript text.
+**Using AEGIS? [Add yourself to ADOPTERS.md](ADOPTERS.md).** Universities, labs, publishers, companies and individuals are all welcome, and listing is voluntary and public. Papers, theses and courses that use AEGIS have their own table there too.
+
+**Not ready for a public listing?** Share how you use it in the [pinned discussion](https://github.com/sunilgentyala/aegis-integrity/discussions/11) (public), or through this [short private form](https://docs.google.com/forms/d/e/1FAIpQLSeE7cSbesgIthr-6RyCB2Ab1vAQzT3LsuMAQEyFMEZMZPW1_g/viewform). Please do not include manuscript text.
 
 If AEGIS helped you, a star on GitHub helps other researchers find it. Bug reports and non-confidential examples that AEGIS gets wrong are worth even more: use the **Wrong or confusing result** issue template. To contribute code, start with [CONTRIBUTING.md](CONTRIBUTING.md), the [contribution ideas](docs/community/good-first-issues.md) and the [roadmap](docs/community/roadmap.md).
 
