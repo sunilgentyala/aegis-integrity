@@ -7,7 +7,7 @@
 Teaching a course? Read the [instructor guide](docs/INSTRUCTORS.md) first. AI-text detection is experimental and [did not catch AI text in our tests](benchmarks/ai_false_positives/results.md).
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.7.2-blue?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-3.8.0-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-brightgreen?style=for-the-badge" alt="Python">
   <img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/local-first-orange?style=for-the-badge" alt="Local-first">
@@ -772,7 +772,7 @@ If you use AEGIS in your research, please cite the software:
   author    = {Gentyala, Sunil},
   title     = {{AEGIS}: Offline Academic Integrity Checker},
   year      = {2026},
-  version   = {3.7.2},
+  version   = {3.8.0},
   url       = {https://github.com/sunilgentyala/aegis-integrity}
 }
 ```
@@ -806,6 +806,21 @@ Website: [sunilgentyala.github.io/aegis-integrity](https://sunilgentyala.github.
 ---
 
 ## Changelog
+
+### v3.8.0 (December 2026)
+- **NEW:** IOP Publishing guideline profile (`--venues IOP`): abstract of at most 300 words,
+  no citations or numbered tables, figures or equations in the abstract, and funding,
+  competing-interest and data availability statements.
+- **NEW:** The AI-writing signal now also looks for tells catalogued in Wikipedia's "Signs of AI
+  writing": chatbot residue ("as an AI language model"), unfilled placeholders, chatbot tracking
+  parameters in URLs, the "should be treated as X rather than Y" disclaimer, and significance
+  puffery. Negative parallelism and ordinary AI vocabulary count at a lower weight. Em dashes,
+  grammar and plain transitions are not treated as evidence, as the page itself advises.
+- **FIX:** The CLI summary shows `not run`, `n/a (no paragraph of 50+ words)` or `FAILED (see log)`
+  instead of `AI score: 0.00` when the detector produced no score.
+- **FIX:** An unknown venue in `--venues` or `--guidelines` is now an error that lists the valid
+  venues, and the MCP error lists every venue.
+- **KNOWN LIMITS:** The AI score is still experimental and can miss AI-written text.
 
 ### v3.7.2 (December 2026)
 Fixes found by testing altered reference lists from published papers in six citation styles.
