@@ -1,0 +1,76 @@
+name: Add me to ADOPTERS
+description: List your organization, course or yourself as an AEGIS user in ADOPTERS.md (public).
+title: "Add <organization> to ADOPTERS.md"
+labels: [adopter]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for using AEGIS. Everything you write here is public and will be copied into [ADOPTERS.md](https://github.com/sunilgentyala/aegis-integrity/blob/main/ADOPTERS.md). Please do not include manuscript text, student data or anything confidential. To share how you use AEGIS privately instead, use the [private form](https://docs.google.com/forms/d/e/1FAIpQLSeE7cSbesgIthr-6RyCB2Ab1vAQzT3LsuMAQEyFMEZMZPW1_g/viewform).
+  - type: input
+    id: organization
+    attributes:
+      label: Organization or name
+      description: University, department, lab, company, or your own name.
+      placeholder: Example University, Department of Computer Science
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link for the name
+      description: Your organization's or your own public page.
+      placeholder: https://example.edu
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - University
+        - Research group
+        - Publisher or journal
+        - Company
+        - Government
+        - Nonprofit
+        - Individual
+    validations:
+      required: true
+  - type: textarea
+    id: usage
+    attributes:
+      label: How you use AEGIS
+      description: One or two sentences. Which features (citation checks, publisher checks, plagiarism against your own corpus, CLI, browser app, MCP or Claude plugin)?
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage
+      options:
+        - Production
+        - Pilot
+        - Evaluation
+        - Teaching
+        - Research
+    validations:
+      required: true
+  - type: input
+    id: since
+    attributes:
+      label: Using since
+      description: Month and year, as YYYY-MM.
+      placeholder: "2026-09"
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Public reference (optional)
+      description: A paper, course page, blog post or talk that mentions AEGIS, or a contact who is happy to answer questions.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Permission
+      options:
+        - label: I belong to this organization or have permission to name it, and I understand this entry will be public.
+          required: true
