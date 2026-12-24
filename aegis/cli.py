@@ -243,7 +243,10 @@ def analyze(
     risk_color = RISK_COLORS.get(report.overall_risk, "white")
     from aegis.detectors.citation import CitationIntegrityDetector
     notice = CitationIntegrityDetector.inconclusive_headline(report.citation_summary)
-    if report.ai_result is None:
+    ai_state = report.detector_status.get("ai_content", {})
+    if ai_state.get("status") == "failed":
+        ai_text = "FAILED (see log)"
+    elif report.ai_result is None:
         ai_text = "not run"
     elif not report.ai_result.paragraph_scores:
         ai_text = "n/a (no paragraph of 50+ words)"
