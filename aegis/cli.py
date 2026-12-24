@@ -243,11 +243,17 @@ def analyze(
     risk_color = RISK_COLORS.get(report.overall_risk, "white")
     from aegis.detectors.citation import CitationIntegrityDetector
     notice = CitationIntegrityDetector.inconclusive_headline(report.citation_summary)
+    if report.ai_result is None:
+        ai_text = "not run"
+    elif not report.ai_result.paragraph_scores:
+        ai_text = "n/a (no paragraph of 50+ words)"
+    else:
+        ai_text = f"{report.ai_score:.2f}"
     console.print(Panel(
         f"[bold {risk_color}]Overall Risk: {report.overall_risk}[/bold {risk_color}]\n"
         + (f"[bold yellow]{notice}[/]\n" if notice else "") +
         f"Plagiarism score: {report.plagiarism_score:.2f}  |  "
-        f"AI score: {report.ai_score:.2f}  |  "
+        f"AI score: {ai_text}  |  "
         f"Citation issues: {report.citation_score:.0%}  |  "
         f"Self-recycling: {report.self_recycle_score*100:.1f}%\n"
         f"Analysis time: {report.elapsed_seconds}s",
