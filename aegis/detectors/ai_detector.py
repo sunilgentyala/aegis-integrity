@@ -99,6 +99,20 @@ GPT_TELL_PHRASES_STRONG = [
     "a testament", "navigate the complexities", "navigating the complexities",
     "tapestry of", "harness the power", "unlock the potential",
     "game-changer", "meticulously",
+    # Wikipedia:Signs of AI writing, "Content" and "Language" sections:
+    # significance/legacy puffery and copula-avoidance phrasings.
+    "stands as a testament", "serves as a testament", "is a testament to",
+    "serves as a reminder", "stands as a reminder", "indelible mark",
+    "key turning point", "evolving landscape", "marking a pivotal",
+    "setting the stage for", "has shaped discussions", "have shaped discussions",
+    "has shaped conversations", "have shaped conversations",
+    "sparked broader discussions", "deeply rooted in",
+    # Chatbot residue that survives copy-paste into a manuscript.
+    "as an ai language model", "as a large language model",
+    "i hope this helps", "let me know if you", "as of my last knowledge update",
+    "up to my last training update", "certainly! here",
+    "based on available information", "in the provided sources",
+    "while specific details are limited", "while specific details are scarce",
 ]
 GPT_TELL_PHRASES_WEAK = [
     "pivotal role", "rapidly evolving", "ever-evolving", "cutting-edge",
@@ -109,7 +123,32 @@ GPT_TELL_PHRASES_WEAK = [
     "it is worth noting", "it's worth noting", "in conclusion", "in summary",
     "furthermore", "moreover", "notably", "comprehensive understanding",
     "nuanced",
+    # Wikipedia:Signs of AI writing, "High density of AI vocabulary words".
+    # Ordinary words one by one, so they stay in the weak tier.
+    "additionally", "interplay", "intricacies", "garner",
+    "showcasing", "showcase", "align with", "aligns with", "fostering",
+    "enduring", "highlighting the importance",
+    "underscoring the", "valuable insights", "plays a crucial role",
+    "plays a vital role", "plays a pivotal role",
 ]
+# Structural tells from Wikipedia:Signs of AI writing that a plain phrase
+# list cannot express. Residue of a chatbot session (unfilled template
+# placeholders, tracking parameters in URLs, the "should be treated as X
+# rather than Y" disclaimer) counts as a strong hit. Negative parallelism
+# ("not just X, but Y") and outline-style "Despite these challenges ..."
+# closers are common in human prose too, which the Wikipedia page itself
+# says, so they count at WEAK_TELL_WEIGHT. Leaked Markdown is deliberately
+# not checked here because .md manuscripts are a supported input.
+GPT_TELL_PATTERNS_STRONG = [
+    re.compile(r"\bshould\s+be\s+(?:treated|presented|read|regarded)\s+as\b[^.]{1,100}?\brather\s+than\b", re.IGNORECASE),
+    re.compile(r"\[(?:insert|add|your|describe|article title)[^\]]{0,60}\]", re.IGNORECASE),
+    re.compile(r"utm_source=(?:chatgpt|openai|copilot|gemini|perplexity|claude)", re.IGNORECASE),
+]
+GPT_TELL_PATTERNS_WEAK = [
+    re.compile(r"\bnot\s+(?:just|only|merely|simply)\b[^.;:]{1,80}?[,;]?\s*(?:but|it(?:'s| is))\b", re.IGNORECASE),
+    re.compile(r"\bdespite\s+(?:these|its|such)\s+(?:challenges|limitations)\b[^.]{0,80}\b(?:continues?|remains?|faces)\b", re.IGNORECASE),
+]
+
 # Weak tells count for this fraction of a full hit -- enough to still
 # contribute (LLMs do measurably overuse this vocabulary) without letting
 # ordinary formal academic register dominate the tell-density signal.
@@ -434,6 +473,8 @@ class AIContentDetector:
         text_lower = text.lower()
         strong_hits = sum(text_lower.count(p) for p in GPT_TELL_PHRASES_STRONG)
         weak_hits = sum(text_lower.count(p) for p in GPT_TELL_PHRASES_WEAK)
+        strong_hits += sum(len(rx.findall(text)) for rx in GPT_TELL_PATTERNS_STRONG)
+        weak_hits += sum(len(rx.findall(text)) for rx in GPT_TELL_PATTERNS_WEAK)
         weighted_hits = strong_hits + WEAK_TELL_WEIGHT * weak_hits
         return weighted_hits / (word_count / 100)
 

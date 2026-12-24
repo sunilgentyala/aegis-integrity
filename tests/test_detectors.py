@@ -748,6 +748,35 @@ class TestAIDetectorHeuristics:
         tell_score = min(density / 3.0, 1.0)
         assert tell_score < 0.5
 
+    def test_wikipedia_signs_chatbot_residue_is_strong_tell(self):
+        """Phrases from Wikipedia:Signs of AI writing (chatbot residue,
+        unfilled placeholders, tracking parameters) must register."""
+        from aegis.detectors.ai_detector import AIContentDetector
+        det = AIContentDetector()
+        for text in (
+            "As an AI language model, I cannot verify the dataset size here.",
+            "We report accuracy on [Insert dataset name] with 5-fold validation.",
+            "See https://example.org/paper?utm_source=chatgpt.com for details.",
+            "The claim should be treated as preliminary rather than conclusive.",
+            "The result stands as a testament to the approach.",
+        ):
+            assert det._gpt_tell_density(text) > 0.0, text
+
+    def test_negative_parallelism_counts_less_than_strong_tell(self):
+        from aegis.detectors.ai_detector import AIContentDetector
+        det = AIContentDetector()
+        weak = det._gpt_tell_density("The method is not just faster, but also more accurate.")
+        strong = det._gpt_tell_density("As an AI language model, I cannot say.")
+        assert 0.0 < weak < strong
+
+    def test_plain_methods_text_unaffected_by_wikipedia_additions(self):
+        from aegis.detectors.ai_detector import AIContentDetector
+        det = AIContentDetector()
+        text = ("We trained a gradient boosted model on 12,000 labelled flows and "
+                "report precision of 0.94 on the held-out month. The limitations "
+                "section lists the two datasets we could not obtain.")
+        assert det._gpt_tell_density(text) == pytest.approx(0.0)
+
     def test_esl_calibration_raises_not_lowers_threshold(self):
         """A non-native-language document must never be flagged more
         aggressively than the same score would be for English text."""
