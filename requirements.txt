@@ -12,12 +12,12 @@ striprtf>=0.0.35          # RTF parsing
 
 # --- NLP core ---
 nltk>=3.10.4
-spacy>=3.8.18              # POS tagging, sentence splitting, NER
+spacy>=3.8.21              # POS tagging, sentence splitting, NER
 textstat>=0.7.13           # Readability metrics
 
 # --- Embeddings and similarity ---
 sentence-transformers>=6.3.0   # SBERT: paraphrase-MiniLM-L6-v2 + cross-encoder
-faiss-cpu>=1.16.0               # ANN vector search
+faiss-cpu>=1.16.1               # ANN vector search
 datasketch>=2.0.0              # MinHash LSH for n-gram shingling
 scikit-learn>=1.7.2            # TF-IDF, cosine similarity
 
@@ -67,7 +67,7 @@ markdown>=3.10.3
 
 # --- Utilities ---
 pydantic>=2.14.4
-python-dotenv>=1.2.4
-tqdm>=4.70.1
+python-dotenv>=1.2.5
+tqdm>=4.70.2
 click>=8.5.1              # CLI
 rich>=15.0.0              # Terminal output
